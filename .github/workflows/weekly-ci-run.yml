@@ -1,0 +1,11 @@
+name: Weekly CI run trigger
+on:
+  schedule:
+    # Monday at 03:17 UTC
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+jobs:
+  run-task:
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 0
