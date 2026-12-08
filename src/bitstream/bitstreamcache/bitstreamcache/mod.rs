@@ -26,19 +26,11 @@ impl BitStreamCacheData for u16 {}
 impl BitStreamCacheData for u32 {}
 impl BitStreamCacheData for u64 {}
 
-pub trait BitStreamFlowTrait<T>
-where
-    T: BitStreamCacheData,
-    Self::Cache: BitStreamCache,
-{
+pub trait BitStreamFlowTrait<T> {
     type Cache;
 }
 
-pub trait BitStreamCache
-where
-    Self: Default + Copy + core::fmt::Debug,
-    <Self as BitStreamCache>::Storage: BitSeqConstraints,
-{
+pub trait BitStreamCache {
     type Storage;
 
     #[must_use]
@@ -55,19 +47,19 @@ where
 #[derive(Debug, Copy, Clone)]
 #[non_exhaustive]
 #[must_use]
-pub struct BitStreamCacheBase<F: BitStreamFlowTrait<T>, T: BitStreamCacheData> {
+pub struct BitStreamCacheBase<F, T> {
     // The actual bits stored in the cache
     cache: T,
 
     // Bits left in cache
     fill_level: u32,
 
-    _phantom_data: core::marker::PhantomData<F>,
+    _phantom_data_f: core::marker::PhantomData<F>,
+    _phantom_data_t: core::marker::PhantomData<T>,
 }
 
 impl<F, T> BitStreamCacheBase<F, T>
 where
-    F: BitStreamFlowTrait<T>,
     T: BitStreamCacheData,
 {
     // Width of cache, in bits

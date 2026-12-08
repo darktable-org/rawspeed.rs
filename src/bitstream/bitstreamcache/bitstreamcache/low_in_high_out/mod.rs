@@ -1,5 +1,5 @@
 use rawspeed_common_bit_manip::bit_manip::extract_high_bits;
-use rawspeed_common_bitseq::bitseq::{BitLen, BitSeq, BitSeqConstraints};
+use rawspeed_common_bitseq::bitseq::{BitLen, BitSeq};
 
 use crate::bitstreamcache::{
     BitStreamCache, BitStreamCacheBase, BitStreamCacheData, BitStreamFlowTrait,
@@ -12,7 +12,7 @@ pub struct BitStreamFlowLowInHighOut;
 
 impl<T> BitStreamFlowTrait<T> for BitStreamFlowLowInHighOut
 where
-    T: BitStreamCacheData,
+    BitStreamCacheBase<Self, T>: BitStreamCache,
 {
     type Cache = BitStreamCacheBase<Self, T>;
 }
@@ -20,7 +20,10 @@ where
 pub type BitStreamCacheLowInHighOut<T> =
     BitStreamCacheBase<BitStreamFlowLowInHighOut, T>;
 
-impl<T: BitStreamCacheData> BitStreamCache for BitStreamCacheLowInHighOut<T> {
+impl<T> BitStreamCache for BitStreamCacheLowInHighOut<T>
+where
+    T: BitStreamCacheData,
+{
     type Storage = T;
 
     #[inline]
@@ -28,7 +31,8 @@ impl<T: BitStreamCacheData> BitStreamCache for BitStreamCacheLowInHighOut<T> {
         Self {
             cache: 0.into(),
             fill_level: 0,
-            _phantom_data: core::marker::PhantomData,
+            _phantom_data_f: core::marker::PhantomData,
+            _phantom_data_t: core::marker::PhantomData,
         }
     }
 
@@ -43,10 +47,7 @@ impl<T: BitStreamCacheData> BitStreamCache for BitStreamCacheLowInHighOut<T> {
     }
 
     #[inline]
-    fn push(&mut self, bits: BitSeq<Self::Storage>)
-    where
-        <Self as BitStreamCache>::Storage: BitSeqConstraints,
-    {
+    fn push(&mut self, bits: BitSeq<Self::Storage>) {
         // NOTE: `count`` may be zero!
         assert!(*bits.len() + self.fill_level <= Self::SIZE);
         // If the maximal size of the cache is BitStreamCacheBase::Size, and we

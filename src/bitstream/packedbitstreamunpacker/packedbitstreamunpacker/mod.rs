@@ -53,6 +53,7 @@ where
         <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
         BitStreamerBase<'a, BitOrder>: From<BitStreamSlice<'a, BitOrder>> + BitStream,
         BitOrder: BitStreamerTraits<[u8; 4]>,
+        <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + Copy,
         u16: TryFrom<<BitStreamerBase<'a, BitOrder> as BitStream>::T>,
         <u16 as TryFrom<<BitStreamerBase<'a, BitOrder> as BitStream>::T>>::Error: core::fmt::Debug,
 {

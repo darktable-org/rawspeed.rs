@@ -38,10 +38,7 @@ impl<T> BitSeqConstraints for T where
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 #[must_use]
-pub struct BitSeq<T>
-where
-    T: BitSeqConstraints,
-{
+pub struct BitSeq<T> {
     storage: T,
     len: BitLen,
 }

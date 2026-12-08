@@ -38,6 +38,7 @@ where
     for<'a> BitStreamerBase<'a, BitOrder>:
         From<BitStreamSlice<'a, BitOrder>> + BitStream,
     BitOrder: BitStreamerTraits<[u8; 4]>,
+    <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + Copy,
     for<'d> BitSeq<u64>:
         From<BitSeq<<BitStreamerBase<'d, BitOrder> as BitStream>::T>>,
 {

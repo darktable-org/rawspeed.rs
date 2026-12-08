@@ -58,6 +58,9 @@ where
         BitOrder: Clone + Copy + BitOrderTrait + BitStreamTraits,
         <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
         BitStreamerBase<'a, BitOrder>: TryFrom<&'a [u8]> + BitStream,
+        <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<
+            u64,
+        >>::Cache: core::fmt::Debug + Copy,
         <BitStreamerBase<'a, BitOrder> as TryFrom<&'a [u8]>>::Error:
             core::fmt::Debug,
         BitOrder: BitStreamerTraits<[u8; 4]>,
@@ -85,6 +88,9 @@ where
         BitOrder: Clone + Copy + BitOrderTrait + BitStreamTraits,
         <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
         BitStreamerBase<'a, BitOrder>: TryFrom<&'a [u8]> + BitStream,
+        <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<
+            u64,
+        >>::Cache: core::fmt::Debug + Copy,
         <BitStreamerBase<'a, BitOrder> as TryFrom<&'a [u8]>>::Error:
             core::fmt::Debug,
         BitOrder: BitStreamerTraits<[u8; 4]>,
