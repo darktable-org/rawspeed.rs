@@ -64,6 +64,7 @@ jobs:
         shell: eatmydata sh -u "{0}"
         run: |
           set -xe
+          echo 0 | sudo tee /proc/sys/kernel/randomize_va_space
           USER=`whoami`
           sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 $USER
           export IMAGE=${{ inputs.distro-image }}
@@ -80,6 +81,7 @@ jobs:
             --interactive \
             --tty \
             --detach \
+            --security-opt seccomp=unconfined \
             ${IMAGE} \
             /usr/bin/sh \
           ;
