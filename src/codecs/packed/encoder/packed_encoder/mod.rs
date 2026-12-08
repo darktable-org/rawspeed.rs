@@ -238,6 +238,7 @@ where
     ) -> std::io::Result<MinimalOutputRowPitch>
     where
         BitOrder: BitOrderTrait + BitStreamTraits,
+        <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug+ Default  + BitStreamCache,
         BitOrder::MCUByteArrayType: ConcatBytesNe,
         <BitOrder::MCUByteArrayType as ConcatBytesNe>::Output: Bitwidth
             + TryFrom<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<
@@ -276,6 +277,7 @@ where
     fn pack_impl<BitOrder>(&mut self) -> std::io::Result<()>
     where
         BitOrder: BitOrderTrait + BitStreamTraits,
+        <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug +Default + BitStreamCache,
         BitOrder::MCUByteArrayType: ConcatBytesNe,
         <BitOrder::MCUByteArrayType as ConcatBytesNe>::Output: Bitwidth
             + TryFrom<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<

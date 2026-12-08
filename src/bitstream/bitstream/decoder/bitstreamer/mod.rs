@@ -58,6 +58,8 @@ pub struct BitStreamerBase<
 > where
     T: Clone + Copy + BitOrderTrait + BitStreamTraits,
     <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache:
+        core::fmt::Debug + Clone + Copy,
 {
     reader: R,
     cache:
@@ -77,8 +79,10 @@ where
     for<'b> <T as BitStreamTraits>::MCUByteArrayType: TryFrom<&'b [u8]> + ConcatBytesNe,
     for<'b> <<T as BitStreamTraits>::MCUByteArrayType as TryFrom<&'b [u8]>>::Error: core::fmt::Debug,
     <<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output: SwapBytes,
-    <<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<<<T as BitStreamerTraits<ByteArray>>::ByteArray as ConcatBytesNe>::Output>>::Cache as BitStreamCache>::Storage: From<<<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>,
-    <<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage: From<<<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<<<T as BitStreamerTraits<ByteArray>>::ByteArray as ConcatBytesNe>::Output>>::Cache as BitStreamCache>::Storage>,
+    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<<<T as BitStreamerTraits<ByteArray>>::ByteArray as ConcatBytesNe>::Output>>::Cache: Default + BitStreamCache,
+    <<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<<<T as BitStreamerTraits<ByteArray>>::ByteArray as ConcatBytesNe>::Output>>::Cache as BitStreamCache>::Storage: BitSeqConstraints + From<<<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>,
+    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + Clone + Copy + Default+ BitStreamCache,
+    <<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage: BitSeqConstraints + From<<<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<<<T as BitStreamerTraits<ByteArray>>::ByteArray as ConcatBytesNe>::Output>>::Cache as BitStreamCache>::Storage>,
 {
     #[inline]
         fn fill_cache_impl(
@@ -126,6 +130,8 @@ where
         + BitStreamerTraits<ByteArray>
         + BitStreamerUseDefaultCacheFillImpl,
     <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache:
+        core::fmt::Debug + Clone + Copy,
     Self: BitStreamerDefaultCacheFillImpl<T, ByteArray>,
 {
     #[inline]
@@ -145,6 +151,8 @@ where
         + BitStreamTraits
         + BitStreamerTraits<ByteArray>,
     <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache:
+        core::fmt::Debug + Clone + Copy + Default + BitStreamCache,
 {
     #[inline]
     pub fn new(reader: R) -> Self {
@@ -218,6 +226,8 @@ where
         + BitStreamTraits
         + BitStreamerTraits<ByteArray>,
     <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache:
+        core::fmt::Debug + Clone + Copy + Default + BitStreamCache,
     R: From<BitStreamSlice<'a, T>>,
 {
     #[inline]
@@ -235,6 +245,8 @@ where
         + BitStreamTraits
         + BitStreamerTraits<ByteArray>,
     <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache:
+        core::fmt::Debug + Clone + Copy + Default + BitStreamCache,
     R: TryFrom<&'a [u8]>,
 {
     type Error = <R as TryFrom<&'a [u8]>>::Error;
@@ -268,12 +280,13 @@ where
         + BitStreamerTraits<ByteArray>,
     R: BitStreamByteSequenceRead<ByteArray = <T as BitStreamerTraits<ByteArray>>::ByteArray, Error = &'static str>,
     <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + Clone + Copy +BitStreamCache,
     for<'a> <T as BitStreamerTraits<ByteArray>>::ByteArray: Default
         + core::ops::IndexMut<core::ops::RangeFull, Output = [u8]>
         + TryFrom<&'a [u8]>,
     for<'a> <<T as BitStreamerTraits<ByteArray>>::ByteArray as TryFrom<&'a [u8]>>::Error: core::fmt::Debug,
     Self: BitStreamerCacheFillImpl<T, ByteArray>,
-    <<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage: core::fmt::Debug,
+    <<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage: core::fmt::Debug+BitSeqConstraints
 {
     type T = <<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage;
 
