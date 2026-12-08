@@ -168,6 +168,15 @@ jobs:
             job-flavor: MSAN
           - rust-toolchain-name: stable
             job-flavor: TSAN
+          - stack: { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64",     vendor: "unknown", os: "linux", abi: "gnu"       }
+            rust-toolchain-name: nightly
+            job-flavor: ASAN
+          - stack: { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64",     vendor: "unknown", os: "linux", abi: "gnu"       }
+            rust-toolchain-name: nightly
+            job-flavor: MSAN
+          - stack: { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64",     vendor: "unknown", os: "linux", abi: "gnu"       }
+            rust-toolchain-name: nightly
+            job-flavor: TSAN
     uses: ./.github/workflows/CI-linux.yml
     with:
       os: ${{ matrix.os }}
