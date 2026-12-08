@@ -64,6 +64,7 @@ jobs:
         shell: eatmydata sh -u "{0}"
         run: |
           set -xe
+          echo 0 | sudo tee /proc/sys/kernel/randomize_va_space
           USER=`whoami`
           sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 $USER
           export IMAGE=${{ inputs.distro-image }}
@@ -80,6 +81,7 @@ jobs:
             --interactive \
             --tty \
             --detach \
+            --security-opt seccomp=unconfined \
             ${IMAGE} \
             /usr/bin/sh \
           ;
@@ -213,15 +215,19 @@ jobs:
           "
           fi
           dpkg-divert --add --rename --divert /usr/bin/cc.original /usr/bin/cc
+          dpkg-divert --add --rename --divert /usr/bin/cpp.original /usr/bin/cpp
           dpkg-divert --add --rename --divert /usr/bin/gcc.original /usr/bin/gcc
+          dpkg-divert --add --rename --divert /usr/bin/c++.original /usr/bin/c++
           dpkg-divert --add --rename --divert /usr/bin/g++.original /usr/bin/g++
           dpkg-divert --add --rename --divert /usr/bin/ld.original /usr/bin/ld
           ln -s /usr/bin/clang-${{ inputs.distro-LLVM }} /usr/local/bin/clang
+          ln -s /usr/bin/clang-cpp-${{ inputs.distro-LLVM }} /usr/local/bin/clang-cpp
           ln -s /usr/bin/clang++-${{ inputs.distro-LLVM }} /usr/local/bin/clang++
           ln -s /usr/bin/ld.lld-${{ inputs.distro-LLVM }} /usr/local/bin/ld.lld
           ln -s /usr/bin/lld-link-${{ inputs.distro-LLVM }} /usr/local/bin/lld-link
           ln -s /usr/local/bin/clang /usr/local/bin/cc
           ln -s /usr/local/bin/clang /usr/local/bin/gcc
+          ln -s /usr/local/bin/clang-cpp /usr/local/bin/cpp
           ln -s /usr/local/bin/clang++ /usr/local/bin/c++
           ln -s /usr/local/bin/clang++ /usr/local/bin/g++
           ln -s /usr/local/bin/ld.lld /usr/local/bin/ld
