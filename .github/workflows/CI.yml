@@ -21,7 +21,7 @@ jobs:
           - { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64",     vendor: "unknown", os: "linux", abi: "gnu"       }
           - { runs-on: "ubuntu-latest",    host: "x86_64",  target: "i686",        vendor: "unknown", os: "linux", abi: "gnu"       }
         distro:
-          - { image: "debian:trixie-slim", LLVM: 19 }
+          - { image: "debian:trixie-slim", LLVM: 22 }
         rust-toolchain-name:
           - stable
           - nightly
@@ -58,7 +58,7 @@ jobs:
           - { runs-on: "ubuntu-latest",    host: "x86_64",  target: "s390x",       vendor: "unknown", os: "linux", abi: "gnu"       }
           - { runs-on: "ubuntu-latest",    host: "x86_64",  target: "riscv64",     vendor: "unknown", os: "linux", abi: "gnu"       }
         distro:
-          - { image: "debian:trixie-slim", LLVM: 19 }
+          - { image: "debian:trixie-slim", LLVM: 22 }
         rust-toolchain-name: [ stable, nightly ]
         build-profile: [ dev, release ]
         job-flavor: [ plain ]
@@ -88,7 +88,7 @@ jobs:
           - { runs-on: "ubuntu-latest",    host: "x86_64",  target: "i686",    vendor: "pc", os: "windows" }
           - { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64", vendor: "pc", os: "windows" }
         distro:
-          - { image: "debian:trixie-slim", LLVM: 19 }
+          - { image: "debian:trixie-slim", LLVM: 22 }
         abi: [ gnu, msvc ]
         rust-toolchain-name: [ stable, nightly ]
         build-profile: [ dev, release ]
@@ -147,7 +147,7 @@ jobs:
           - { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64",     vendor: "unknown", os: "linux", abi: "gnu"       }
           - { runs-on: "ubuntu-latest",    host: "x86_64",  target: "i686",        vendor: "unknown", os: "linux", abi: "gnu"       }
         distro:
-          - { image: "debian:trixie-slim", LLVM: 19 }
+          - { image: "debian:trixie-slim", LLVM: 22 }
         rust-toolchain-name: [ stable, nightly ]
         build-profile: [ dev, release ]
         job-flavor: [ Miri, Mutants, ASAN, MSAN, TSAN ]
@@ -198,7 +198,7 @@ jobs:
           - { runs-on: "ubuntu-latest",    host: "x86_64",  target: "s390x",       vendor: "unknown", os: "linux", abi: "gnu"       }
           - { runs-on: "ubuntu-latest",    host: "x86_64",  target: "riscv64",     vendor: "unknown", os: "linux", abi: "gnu"       }
         distro:
-          - { image: "debian:trixie-slim", LLVM: 19 }
+          - { image: "debian:trixie-slim", LLVM: 22 }
         rust-toolchain-name: [ nightly ]
         build-profile: [ dev ]
         job-flavor: [ Miri ]
@@ -231,7 +231,7 @@ jobs:
           - { runs-on: "ubuntu-latest",    host: "x86_64",  target: "i686",    vendor: "pc", os: "windows" }
           - { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64", vendor: "pc", os: "windows" }
         distro:
-          - { image: "debian:trixie-slim", LLVM: 19 }
+          - { image: "debian:trixie-slim", LLVM: 22 }
         abi: [ gnu, msvc ]
         rust-toolchain-name: [ nightly ]
         build-profile: [ dev ]
@@ -275,7 +275,7 @@ jobs:
       target-os: "linux"
       rust-toolchain-abi: "gnu"
       distro-image: "debian:trixie-slim"
-      distro-LLVM: 19
+      distro-LLVM: 22
       rust-toolchain-name: stable
       build-profile: dev
       job-flavor: SonarQube
@@ -294,7 +294,7 @@ jobs:
       target-os: "linux"
       rust-toolchain-abi: "gnu"
       distro-image: "debian:trixie-slim"
-      distro-LLVM: 19
+      distro-LLVM: 22
       rust-toolchain-name: stable
       build-profile: dev
       job-flavor: doc
