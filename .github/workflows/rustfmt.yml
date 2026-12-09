@@ -21,6 +21,10 @@ env:
   rust-toolchain-name: stable
   SRC_DIR: ${{ github.workspace }}/rawspeed.rs
 
+defaults:
+  run:
+    shell: podman exec --env GITHUB_ENV --env RUSTFLAGS --env RUSTDOCFLAGS --interactive --tty container eatmydata sh -u "{0}"
+
 jobs:
   rustfmt-check:
     runs-on: ubuntu-latest
@@ -32,6 +36,7 @@ jobs:
         shell: eatmydata sh "{0}"
         run: |
           set -xe
+          echo 0 | sudo tee /proc/sys/kernel/randomize_va_space
           USER=`whoami`
           sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 $USER
           export IMAGE=${{ env.distro-image }}
@@ -48,12 +53,13 @@ jobs:
             --interactive \
             --tty \
             --detach \
+            --security-opt seccomp=unconfined \
             ${IMAGE} \
             /usr/bin/sh \
           ;
       - name: Configure APT
         timeout-minutes: 1
-        shell: podman exec --interactive --tty container sh "{0}"
+        shell: podman exec --env GITHUB_ENV --env RUSTFLAGS --env RUSTDOCFLAGS --interactive --tty container sh -u "{0}"
         run: |
           set -xe
           tee /etc/dpkg/dpkg.cfg.d/force-unsafe-io > /dev/null <<EOT
@@ -92,7 +98,7 @@ jobs:
           fi
       - name: Install eatmydata
         timeout-minutes: 1
-        shell: podman exec --interactive --tty container sh "{0}"
+        shell: podman exec --env GITHUB_ENV --env RUSTFLAGS --env RUSTDOCFLAGS --interactive --tty container sh -u "{0}"
         run: |
           set -xe
           rm -rf /var/lib/apt/lists/*
@@ -101,29 +107,27 @@ jobs:
           rm -rf /var/lib/apt/lists/*
       - name: Install the packages
         timeout-minutes: 2
-        shell: podman exec --interactive --tty container sh "{0}"
         run: |
           set -xe
           rm -rf /var/lib/apt/lists/*
           apt update
-          eatmydata apt upgrade
-          eatmydata apt install \
+          apt upgrade
+          apt install \
             ca-certificates \
             curl \
             git \
           ;
-          eatmydata apt clean
+          apt clean
           rm -rf /var/lib/apt/lists/*
       - name: Install Rust toolchain and rustfmt
         timeout-minutes: 4
-        shell: podman exec --interactive --tty container sh "{0}"
         run: |
           set -xe
-          eatmydata curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none --profile minimal -y
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none --profile minimal -y
           . "$HOME/.cargo/env"
-          eatmydata rustup toolchain install ${{ env.rust-toolchain-name }} --allow-downgrade --profile minimal
-          eatmydata rustup default ${{ env.rust-toolchain-name }}
-          eatmydata rustup component add rustfmt
+          rustup toolchain install ${{ env.rust-toolchain-name }} --allow-downgrade --profile minimal
+          rustup default ${{ env.rust-toolchain-name }}
+          rustup component add rustfmt
       - name: Fetch/Checkout RawSpeed.RS git repo
         timeout-minutes: 1
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -135,7 +139,6 @@ jobs:
         if: github.event_name == 'pull_request_target'
         env:
           PR: ${{ github.event.number }}
-        shell: podman exec --interactive --tty container sh "{0}"
         run: |
           set -xe
           cd "${{ env.SRC_DIR }}"
@@ -144,7 +147,6 @@ jobs:
       - name: Verify that the source code is properly formatted
         id: rustfmt
         timeout-minutes: 1
-        shell: podman exec --interactive --tty container sh "{0}"
         run: |
           set -xe
           . "$HOME/.cargo/env"
