@@ -52,7 +52,7 @@ env:
 
 defaults:
   run:
-    shell: podman exec --env GITHUB_ENV --env RUSTFLAGS --env RUSTDOCFLAGS --interactive --tty container sh -u "{0}"
+    shell: podman exec --env GITHUB_ENV --env RUSTFLAGS --env RUSTDOCFLAGS --interactive --tty container eatmydata sh -u "{0}"
 
 jobs:
   linux:
@@ -85,8 +85,48 @@ jobs:
             ${IMAGE} \
             /usr/bin/sh \
           ;
+      - name: Configure APT
+        timeout-minutes: 1
+        shell: podman exec --env GITHUB_ENV --env RUSTFLAGS --env RUSTDOCFLAGS --interactive --tty container sh -u "{0}"
+        run: |
+          set -xe
+          tee /etc/dpkg/dpkg.cfg.d/force-unsafe-io > /dev/null <<EOT
+          force-unsafe-io
+          EOT
+          tee /etc/apt/apt.conf.d/tmpfs > /dev/null <<EOT
+          Dir::Cache::Archives "/tmp/apt/archives";
+          APT::ExtractTemplates::TempDir "/tmp/apt/temp";
+          EOT
+          mkdir -p /tmp/apt/archives
+          tee /etc/apt/apt.conf.d/80retry > /dev/null <<EOT
+          Acquire::Retries "10";
+          EOT
+          tee /etc/apt/apt.conf.d/80recommends > /dev/null <<EOT
+          APT::Install-Recommends "false";
+          EOT
+          tee /etc/apt/apt.conf.d/80suggests > /dev/null <<EOT
+          APT::Install-Suggests "false";
+          EOT
+          tee /etc/apt/apt.conf.d/80forceyes > /dev/null <<EOT
+          APT::Get::Assume-Yes "true";
+          EOT
+          tee /etc/apt/apt.conf.d/80fixmissing > /dev/null <<EOT
+          APT::Get::Fix-Missing "true";
+          EOT
+          rm -rf /etc/apt/sources.list*
+          if [ "${{ inputs.distro-image }}" = "debian:trixie-slim" ]; then
+          tee /etc/apt/sources.list > /dev/null <<EOT
+          deb http://deb.debian.org/debian trixie main
+          deb http://deb.debian.org/debian trixie-updates main
+          deb http://deb.debian.org/debian-security trixie-security main
+          deb http://deb.debian.org/debian trixie-backports main
+          EOT
+          else
+            exit 1
+          fi
       - name: Configure necessary env variables
-        timeout-minutes: 10
+        timeout-minutes: 1
+        shell: podman exec --env GITHUB_ENV --env RUSTFLAGS --env RUSTDOCFLAGS --interactive --tty container sh -u "{0}"
         run: |
           set -xe
           WITH_CODE_COVERAGE=${{ env.CODE_COVERAGE_SUPPORTED == 'true' && (inputs.builder-host == inputs.builder-target || (env.ENDIANNESS == 'big' && inputs.builder-target != 's390x')) && (github.event_name == 'pull_request' || env.CODECOV_TOKEN_EXISTS == 'true') }}
@@ -140,46 +180,9 @@ jobs:
           ENDIANNESS=little
           fi
           echo "ENDIANNESS=$(echo ${ENDIANNESS})" >> "${GITHUB_ENV}"
-      - name: Configure APT
-        timeout-minutes: 1
-        run: |
-          set -xe
-          tee /etc/dpkg/dpkg.cfg.d/force-unsafe-io > /dev/null <<EOT
-          force-unsafe-io
-          EOT
-          tee /etc/apt/apt.conf.d/tmpfs > /dev/null <<EOT
-          Dir::Cache::Archives "/tmp/apt/archives";
-          APT::ExtractTemplates::TempDir "/tmp/apt/temp";
-          EOT
-          mkdir -p /tmp/apt/archives
-          tee /etc/apt/apt.conf.d/80retry > /dev/null <<EOT
-          Acquire::Retries "10";
-          EOT
-          tee /etc/apt/apt.conf.d/80recommends > /dev/null <<EOT
-          APT::Install-Recommends "false";
-          EOT
-          tee /etc/apt/apt.conf.d/80suggests > /dev/null <<EOT
-          APT::Install-Suggests "false";
-          EOT
-          tee /etc/apt/apt.conf.d/80forceyes > /dev/null <<EOT
-          APT::Get::Assume-Yes "true";
-          EOT
-          tee /etc/apt/apt.conf.d/80fixmissing > /dev/null <<EOT
-          APT::Get::Fix-Missing "true";
-          EOT
-          rm -rf /etc/apt/sources.list*
-          if [ "${{ inputs.distro-image }}" = "debian:trixie-slim" ]; then
-          tee /etc/apt/sources.list > /dev/null <<EOT
-          deb http://deb.debian.org/debian trixie main
-          deb http://deb.debian.org/debian trixie-updates main
-          deb http://deb.debian.org/debian-security trixie-security main
-          deb http://deb.debian.org/debian trixie-backports main
-          EOT
-          else
-            exit 1
-          fi
       - name: Install eatmydata
         timeout-minutes: 1
+        shell: podman exec --env GITHUB_ENV --env RUSTFLAGS --env RUSTDOCFLAGS --interactive --tty container sh -u "{0}"
         run: |
           set -xe
           rm -rf /var/lib/apt/lists/*
@@ -262,7 +265,7 @@ jobs:
           EOT
           fi
           if [ "${{ inputs.builder-target }}" = "i686" ]; then
-          eatmydata dpkg --add-architecture i386
+          dpkg --add-architecture i386
           PACKAGES="${PACKAGES} \
             libc6:i386 \
           "
@@ -275,7 +278,7 @@ jobs:
           set -xe
           PACKAGES="${{ env.PACKAGES }}"
           if [ "${{ inputs.builder-target }}" = "i686" ]; then
-          eatmydata dpkg --add-architecture i386
+          dpkg --add-architecture i386
           fi
           if [ "${{ inputs.rust-toolchain-abi }}" = "gnu" ]; then
           PACKAGES="${PACKAGES} \
@@ -311,9 +314,9 @@ jobs:
           set -xe
           rm -rf /var/lib/apt/lists/*
           apt update
-          eatmydata apt upgrade
-          eatmydata apt install ${{ env.PACKAGES }}
-          eatmydata apt clean
+          apt upgrade
+          apt install ${{ env.PACKAGES }}
+          apt clean
           rm -rf /var/lib/apt/lists/*
       - name: Install Rust toolchain and targets and crates
         timeout-minutes: 5
@@ -321,11 +324,11 @@ jobs:
           set -xe
           RUST_COMPONENTS=""
           RUST_CRATES=""
-          eatmydata curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none --profile minimal -y
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none --profile minimal -y
           . "$HOME/.cargo/env"
-          eatmydata rustup toolchain install ${{ inputs.rust-toolchain-name }} --allow-downgrade --profile minimal
-          eatmydata rustup default ${{ inputs.rust-toolchain-name }}
-          eatmydata rustup target add ${{ env.RUST_TARGET }}
+          rustup toolchain install ${{ inputs.rust-toolchain-name }} --allow-downgrade --profile minimal
+          rustup default ${{ inputs.rust-toolchain-name }}
+          rustup target add ${{ env.RUST_TARGET }}
           if [ "${{ inputs.job-flavor }}" = "doc" ]; then
           /bin/true
           elif [ "${{ inputs.job-flavor }}" = "SonarQube" ]; then
@@ -366,10 +369,10 @@ jobs:
           "
           fi
           if [ "${RUST_COMPONENTS}" != "" ]; then
-          eatmydata rustup component add ${RUST_COMPONENTS}
+          rustup component add ${RUST_COMPONENTS}
           fi
           if [ "${RUST_CRATES}" != "" ]; then
-          eatmydata cargo install --locked ${RUST_CRATES}
+          cargo install --locked ${RUST_CRATES}
           fi
       - name: Fetch/Checkout msvc-wine git repo
         timeout-minutes: 1
