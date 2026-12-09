@@ -163,6 +163,16 @@ jobs:
           if-no-files-found: error
           compression-level: 9
           overwrite: true
+  rustfmt-ok:
+    needs: [ rustfmt-check ]
+    if: always() && github.event_name == 'pull_request_target' && needs.rustfmt-check.result == 'success'
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: int128/hide-comment-action@v1
+        with:
+          starts-with: "The proposed diff is not `rustfmt`ted."
   rustfmt-complain:
     needs: [ rustfmt-check ]
     if: always() && github.event_name == 'pull_request_target' && needs.rustfmt-check.outputs.rustfmt-artifact-url != ''
@@ -170,6 +180,10 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
+      - name: Hide previous comments
+        uses: int128/hide-comment-action@v1
+        with:
+          starts-with: "The proposed diff is not `rustfmt`ted."
       - name: Create comment
         timeout-minutes: 1
         uses: peter-evans/create-or-update-comment@v5
