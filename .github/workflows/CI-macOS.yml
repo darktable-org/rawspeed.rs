@@ -51,13 +51,13 @@ jobs:
           echo "WITH_CODE_COVERAGE=$(echo ${WITH_CODE_COVERAGE})" >> $GITHUB_ENV
       - name: Fetch/Checkout RawSpeed.RS git repo
         timeout-minutes: 1
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: 'rawspeed.rs'
           fetch-depth: 1
       - name: Fetch/Checkout RawSpeed.cpp git repo
         timeout-minutes: 1
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: 'darktable-org/rawspeed'
           path: 'rawspeed'
@@ -249,7 +249,7 @@ jobs:
       - name: Upload coverage reports to Codecov
         timeout-minutes: 1
         if: env.WITH_CODE_COVERAGE == 'true'
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         env:
           OS: ${{ inputs.os }}
           BUILDER_HOST: ${{ inputs.builder-host }}

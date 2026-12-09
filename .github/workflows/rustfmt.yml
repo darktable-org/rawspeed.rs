@@ -126,7 +126,7 @@ jobs:
           eatmydata rustup component add rustfmt
       - name: Fetch/Checkout RawSpeed.RS git repo
         timeout-minutes: 1
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: 'rawspeed.rs'
           set-safe-directory: ${{ github.workspace }}
@@ -156,7 +156,7 @@ jobs:
         id: rustfmt-upload
         timeout-minutes: 1
         if: failure() && steps.rustfmt.conclusion == 'failure'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: rustfmt.patch
           path: ${{ github.workspace }}/rustfmt.patch
@@ -170,7 +170,7 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - uses: int128/hide-comment-action@v1
+      - uses: int128/hide-comment-action@a06f2c83c4bf21f9b9f8b87b3bb88cb769aa5e74 # v1.79.0
         with:
           starts-with: "The proposed diff is not `rustfmt`ted."
   rustfmt-complain:
@@ -181,12 +181,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Hide previous comments
-        uses: int128/hide-comment-action@v1
+        uses: int128/hide-comment-action@a06f2c83c4bf21f9b9f8b87b3bb88cb769aa5e74 # v1.79.0
         with:
           starts-with: "The proposed diff is not `rustfmt`ted."
       - name: Create comment
         timeout-minutes: 1
-        uses: peter-evans/create-or-update-comment@v5
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
         with:
           issue-number: ${{ github.event.number }}
           body: |

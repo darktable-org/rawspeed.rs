@@ -374,7 +374,7 @@ jobs:
       - name: Fetch/Checkout msvc-wine git repo
         timeout-minutes: 1
         if: inputs.target-os == 'windows' && inputs.rust-toolchain-abi == 'msvc'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: 'mstorsjo/msvc-wine'
           path: 'msvc-wine'
@@ -405,14 +405,14 @@ jobs:
           EOT
       - name: Fetch/Checkout RawSpeed.RS git repo
         timeout-minutes: 1
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: 'rawspeed.rs'
           fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
           set-safe-directory: ${{ github.workspace }}
       - name: Fetch/Checkout RawSpeed.cpp git repo
         timeout-minutes: 1
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: 'darktable-org/rawspeed'
           path: 'rawspeed'
@@ -589,7 +589,7 @@ jobs:
       - name: Upload coverage reports to Codecov
         timeout-minutes: 1
         if: env.WITH_CODE_COVERAGE == 'true'
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         env:
           OS: ${{ inputs.os }}
           BUILDER_HOST: ${{ inputs.builder-host }}
@@ -678,7 +678,7 @@ jobs:
       - name: Perform SonarQube static analysis
         timeout-minutes: 1
         if: inputs.job-flavor == 'SonarQube'
-        uses: SonarSource/sonarqube-scan-action@v7
+        uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2 # v7.2.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
@@ -706,6 +706,6 @@ jobs:
       - name: Upload docs artifact
         timeout-minutes: 1
         if: inputs.job-flavor == 'doc'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: ${{ github.workspace }}/rawspeed.rs/target/doc

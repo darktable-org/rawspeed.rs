@@ -15,19 +15,19 @@ jobs:
     steps:
       - name: Fetch/Checkout RawSpeed.RS git repo
         timeout-minutes: 1
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: 'rawspeed.rs'
           fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
           set-safe-directory: ${{ github.workspace }}
       - name: Initialize CodeQL (for CodeQL static analysis)
         timeout-minutes: 1
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           source-root: ${{ env.SRC_DIR }}
           languages: rust
       - name: Perform CodeQL static analysis
         timeout-minutes: 10
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           checkout_path: ${{ env.SRC_DIR }}
