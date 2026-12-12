@@ -1,4 +1,4 @@
-use rawspeed_std::coord_common::{RowLength, RowPitch};
+use rawspeed_std_misc::coord_common::{RowLength, RowPitch};
 use rawspeed_std_ndslice::array2dref::Array2DRef;
 
 #[derive(Debug, Clone, Copy, PartialEq)]

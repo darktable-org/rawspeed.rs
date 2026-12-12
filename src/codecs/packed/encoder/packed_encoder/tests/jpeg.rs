@@ -1,5 +1,5 @@
 use rawspeed_bitstream_bitstreams::bitstreams::BitOrder;
-use rawspeed_std::coord_common::{RowLength, RowPitch};
+use rawspeed_std_misc::coord_common::{RowLength, RowPitch};
 use rawspeed_std_ndslice::array2dref::Array2DRef;
 
 use crate::packed_encoder::{ExtraPadding, NumBytes, Packer};

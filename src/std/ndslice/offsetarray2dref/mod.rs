@@ -1,4 +1,4 @@
-use rawspeed_std::{
+use rawspeed_std_misc::{
     bound_coord::{BoundColIndex, BoundRowIndex},
     coord_common::{Coord2D, CoordOffset2D, RowCount, RowIndex, RowLength},
     wrapping_coord::{WrappingColIndex, WrappingRowIndex},

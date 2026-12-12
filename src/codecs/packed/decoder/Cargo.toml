@@ -16,7 +16,7 @@ rawspeed-bitstream-bitstream-decoder = { workspace = true }
 rawspeed-bitstream-bitstreamcache = { workspace = true }
 rawspeed-bitstream-bitstreams = { workspace = true }
 rawspeed-common-generic_num = { workspace = true }
-rawspeed-std = { workspace = true }
+rawspeed-std-misc = { workspace = true }
 rawspeed-std-ndslice = { workspace = true }
 
 [lib]

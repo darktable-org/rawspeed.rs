@@ -7,7 +7,7 @@ macro_rules! impl_generic_tests {
         use rawspeed_metadata_camerasxml_parser::camerasxml_parser::Cameras;
         use rawspeed_metadata_xmlparser::xmlparser;
         use rawspeed_std_ndslice::array2drefmut::Array2DRefMut;
-        use rawspeed_std::coord_common::*;
+        use rawspeed_std_misc::coord_common::*;
 
         #[test]
         fn empty_input_test() {

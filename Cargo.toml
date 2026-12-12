@@ -4,7 +4,6 @@ members = [
     "benches/bitstream/bitstream/decoder",
     "benches/misc/md5",
     "benches/std/ndslice",
-    "src",
     "src/bitstream/bitstream/decoder",
     "src/bitstream/bitstream/encoder",
     "src/bitstream/bitstreambytesequencereader",
@@ -18,7 +17,6 @@ members = [
     "src/bitstream/packedbitstreamunpacker",
     "src/codecs/packed/decoder",
     "src/codecs/packed/encoder",
-    "src/common",
     "src/common/bit_manip",
     "src/common/bitseq",
     "src/common/exact_ops",
@@ -27,7 +25,6 @@ members = [
     "src/common/lcm",
     "src/demuxers/packed",
     "src/demuxers/rawdemuxer",
-    "src/memory",
     "src/memory/endianness",
     "src/memory/layoutfulbox",
     "src/memory/nd-slice-procurement",
@@ -39,9 +36,8 @@ members = [
     "src/metadata/xmltokendesparsifier",
     "src/metadata/xmltokenizer",
     "src/misc/md5",
-    "src/parsers",
     "src/parsers/rawparser",
-    "src/std",
+    "src/std/misc",
     "src/std/ndslice",
     "src/std/range_rotation",
     "src/utils/librstest",
@@ -80,7 +76,7 @@ rawspeed-metadata-xmltokendesparsifier = { path = "src/metadata/xmltokendesparsi
 rawspeed-metadata-xmltokenizer = { path = "src/metadata/xmltokenizer" }
 rawspeed-misc-md5 = { path = "src/misc/md5" }
 rawspeed-parsers-rawparser = { path = "src/parsers/rawparser" }
-rawspeed-std = { path = "src/std" }
+rawspeed-std-misc = { path = "src/std/misc" }
 rawspeed-std-ndslice = { path = "src/std/ndslice" }
 rawspeed-utils-librstest = { path = "src/utils/librstest" }
 criterion = { version = "0.8.2", default-features = false, features = [] }

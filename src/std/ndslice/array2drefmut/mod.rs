@@ -1,5 +1,5 @@
 use rawspeed_common_exact_ops::exact_ops::div::CheckedDivExact;
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     Coord2D, Dimensions2D, RowCount, RowIndex, RowLength, RowPitch,
 };
 

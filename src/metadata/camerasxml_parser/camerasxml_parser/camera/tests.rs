@@ -1,7 +1,7 @@
 use rawspeed_metadata_colorfilterarray::colorfilterarray::{
     ColorFilterArray, ColorVariant,
 };
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     ColIndex, Coord2D, RowCount, RowIndex, RowLength,
 };
 

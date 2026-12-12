@@ -1,5 +1,5 @@
 use rawspeed_metadata_xmlparser::xmlparser;
-use rawspeed_std::coord_common::RowLength;
+use rawspeed_std_misc::coord_common::RowLength;
 
 use crate::camerasxml_parser::{
     Int,

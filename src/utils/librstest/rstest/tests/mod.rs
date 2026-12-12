@@ -5,7 +5,7 @@ use rawspeed_memory_nd_slice_procurement::ndsliceprocurement::NDSliceProcurement
 use rawspeed_metadata_camerametadata::camerametadata::DecodeableCamera;
 use rawspeed_metadata_xmlparser::xmlparser;
 use rawspeed_parsers_rawparser::rawparser::RawParser;
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     ColIndex, Coord2D, Dimensions2D, RowCount, RowIndex, RowLength,
 };
 use test_file_system::TestFileSystem;

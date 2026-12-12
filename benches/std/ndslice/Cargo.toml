@@ -12,7 +12,7 @@ license.workspace = true
 workspace = true
 
 [dev-dependencies]
-rawspeed-std = { workspace = true }
+rawspeed-std-misc = { workspace = true }
 rawspeed-std-ndslice = { workspace = true }
 criterion = { workspace = true }
 

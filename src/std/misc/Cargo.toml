@@ -1,5 +1,5 @@
 [package]
-name = "rawspeed-parsers"
+name = "rawspeed-std-misc"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
@@ -12,6 +12,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+rawspeed-common-generic_num = { workspace = true }
 
 [lib]
 path = "mod.rs"

@@ -1,7 +1,7 @@
 use rawspeed_memory_layoutfulbox::layoutfulbox::{
     LayoutfulBox, LayoutfulBoxError,
 };
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     Align, ByteMultiple, Dimensions2D, RowLength, RowPitch,
 };
 use rawspeed_std_ndslice::array2drefmut::Array2DRefMut;

@@ -1,5 +1,5 @@
 use rawspeed_metadata_xmlparser::xmlparser;
-use rawspeed_std::coord_common::{RowLength, RowPitch};
+use rawspeed_std_misc::coord_common::{RowLength, RowPitch};
 use rawspeed_std_ndslice::array2dref::Array2DRef;
 
 use super::super::{height::Height, width::Width};

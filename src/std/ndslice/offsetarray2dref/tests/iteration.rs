@@ -1,4 +1,4 @@
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     ColOffset, CoordOffset2D, RowLength, RowOffset, RowPitch,
 };
 

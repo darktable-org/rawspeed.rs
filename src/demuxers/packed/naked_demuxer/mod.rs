@@ -9,7 +9,7 @@ use rawspeed_metadata_camerasxml_parser::camerasxml_parser::{
     crop::{Height, Width},
 };
 use rawspeed_metadata_colorfilterarray::colorfilterarray::ColorVariant;
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     ColIndex, Coord2D, CoordOffset2D, Dimensions2D, RowCount, RowIndex,
     RowLength, RowPitch,
 };

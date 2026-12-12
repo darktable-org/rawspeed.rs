@@ -1,4 +1,4 @@
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     ColIndex, ColOffset, Coord2D, CoordOffset2D, RowIndex, RowOffset,
 };
 use rawspeed_std_ndslice::{

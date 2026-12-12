@@ -1,4 +1,4 @@
-use rawspeed_std::coord_common::{ColIndex, Coord2D, RowIndex};
+use rawspeed_std_misc::coord_common::{ColIndex, Coord2D, RowIndex};
 
 use crate::offsetarray2dref::OffsetArray2DRef;
 
