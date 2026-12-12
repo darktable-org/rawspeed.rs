@@ -2,7 +2,7 @@ use criterion::{
     AxisScale, Bencher, BenchmarkId, Criterion, PlotConfiguration, Throughput,
     criterion_group, criterion_main,
 };
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     ColOffset, CoordOffset2D, Dimensions2D, RowCount, RowLength, RowOffset,
     RowPitch,
 };

@@ -3,7 +3,7 @@ use rawspeed_metadata_colorfilterarray::colorfilterarray::{
     ColorVariant,
     dcraw_filter::{DCrawFilter, DCrawFilterError},
 };
-use rawspeed_std::coord_common::{Coord2D, Dimensions2D};
+use rawspeed_std_misc::coord_common::{Coord2D, Dimensions2D};
 use rawspeed_std_ndslice::{
     array2dref::Array2DRef, array2drefmut::Array2DRefMut,
     offsetarray2dref::OffsetArray2DRef,

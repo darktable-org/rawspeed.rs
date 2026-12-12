@@ -1,5 +1,5 @@
 use rawspeed_common_exact_ops::exact_ops::shl::CheckedShlExact;
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     Align, ByteMultiple, ColIndex, Coord2D, Dimensions2D, RowCount, RowIndex,
     RowLength, RowPitch,
 };

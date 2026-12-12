@@ -1,7 +1,7 @@
 use std::io::Write as _;
 
 use rawspeed_bitstream_bitstreams::bitstreams::BitOrder;
-use rawspeed_std::coord_common::{
+use rawspeed_std_misc::coord_common::{
     ColIndex, Coord2D, RowIndex, RowLength, RowPitch,
 };
 use rawspeed_std_ndslice::{

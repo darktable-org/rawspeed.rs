@@ -14,7 +14,7 @@ workspace = true
 [dependencies]
 
 [dev-dependencies]
-rawspeed-std = { workspace = true }
+rawspeed-std-misc = { workspace = true }
 rawspeed-common-exact_ops = { workspace = true }
 
 [lib]

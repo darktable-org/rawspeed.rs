@@ -19,7 +19,7 @@ rawspeed-metadata-camerametadata = { workspace = true }
 rawspeed-metadata-camerasxml_parser = { workspace = true }
 
 [dev-dependencies]
-rawspeed-std = { workspace = true }
+rawspeed-std-misc = { workspace = true }
 rawspeed-metadata-xmlparser = { workspace = true }
 
 [lib]

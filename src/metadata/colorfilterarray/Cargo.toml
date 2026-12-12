@@ -12,7 +12,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-rawspeed-std = { workspace = true }
+rawspeed-std-misc = { workspace = true }
 rawspeed-std-ndslice = { workspace = true }
 
 [lib]

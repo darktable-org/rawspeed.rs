@@ -1,5 +1,5 @@
 use rawspeed_common_exact_ops::exact_ops::shl::CheckedShlExact;
-use rawspeed_std::coord_common::{Align, ByteMultiple};
+use rawspeed_std_misc::coord_common::{Align, ByteMultiple};
 
 use crate::layoutfulbox::{LayoutfulBox, LayoutfulBoxError};
 

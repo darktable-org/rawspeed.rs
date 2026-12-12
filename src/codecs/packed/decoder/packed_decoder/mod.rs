@@ -7,7 +7,7 @@ use rawspeed_bitstream_bitstreams::{
     bitstreams::{BitOrder, BitOrderTrait, BitStreamTraits},
 };
 use rawspeed_common_generic_num::generic_num::common::Bitwidth;
-use rawspeed_std::coord_common::RowIndex;
+use rawspeed_std_misc::coord_common::RowIndex;
 use rawspeed_std_ndslice::{
     array2dref::Array2DRef, array2drefmut::Array2DRefMut,
 };

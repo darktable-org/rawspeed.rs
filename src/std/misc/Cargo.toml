@@ -1,5 +1,5 @@
 [package]
-name = "rawspeed-std"
+name = "rawspeed-std-misc"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true

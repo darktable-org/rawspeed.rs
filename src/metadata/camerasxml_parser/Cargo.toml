@@ -14,7 +14,7 @@ workspace = true
 [dependencies]
 rawspeed-metadata-colorfilterarray = { workspace = true }
 rawspeed-metadata-xmlparser = { workspace = true }
-rawspeed-std = { workspace = true }
+rawspeed-std-misc = { workspace = true }
 rawspeed-std-ndslice = { workspace = true }
 
 [dev-dependencies]

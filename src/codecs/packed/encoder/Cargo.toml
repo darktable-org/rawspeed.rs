@@ -18,7 +18,7 @@ rawspeed-bitstream-bitstreams = { workspace = true }
 rawspeed-common-bitseq = { workspace = true }
 rawspeed-common-generic_num = { workspace = true }
 rawspeed-memory-endianness = { workspace = true }
-rawspeed-std = { workspace = true }
+rawspeed-std-misc = { workspace = true }
 rawspeed-std-ndslice = { workspace = true }
 
 [lib]

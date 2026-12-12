@@ -18,7 +18,7 @@ rawspeed-demuxers-rawdemuxer = { workspace = true }
 rawspeed-memory-nd_slice_procurement = { workspace = true }
 rawspeed-metadata-camerametadata = { workspace = true }
 rawspeed-metadata-camerasxml_parser = { workspace = true }
-rawspeed-std = { workspace = true }
+rawspeed-std-misc = { workspace = true }
 rawspeed-std-ndslice = { workspace = true }
 rawspeed-metadata-colorfilterarray = { workspace = true }
 

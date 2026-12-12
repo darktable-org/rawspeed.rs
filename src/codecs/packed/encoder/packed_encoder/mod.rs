@@ -14,7 +14,7 @@ use rawspeed_common_generic_num::generic_num::{
     common::Bitwidth,
 };
 use rawspeed_memory_endianness::endianness::SwapBytes;
-use rawspeed_std::coord_common::RowIndex;
+use rawspeed_std_misc::coord_common::RowIndex;
 use rawspeed_std_ndslice::array2dref::Array2DRef;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

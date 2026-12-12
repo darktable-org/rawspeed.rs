@@ -10,7 +10,7 @@ use rawspeed_metadata_colorfilterarray::colorfilterarray::{
 };
 use rawspeed_misc_md5::md5::MD5;
 use rawspeed_parsers_rawparser::rawparser::{RawParser, RawParserError};
-use rawspeed_std::coord_common::{ColIndex, Coord2D, RowIndex};
+use rawspeed_std_misc::coord_common::{ColIndex, Coord2D, RowIndex};
 use rawspeed_std_ndslice::array2dref::Array2DRef;
 
 use crate::{logger::Logger, vfs::VFS};

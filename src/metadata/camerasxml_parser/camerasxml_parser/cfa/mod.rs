@@ -2,7 +2,7 @@ use rawspeed_metadata_colorfilterarray::colorfilterarray::{
     ColorFilterArray, ColorVariant,
 };
 use rawspeed_metadata_xmlparser::xmlparser;
-use rawspeed_std::coord_common::{ColIndex, Coord2D, RowIndex};
+use rawspeed_std_misc::coord_common::{ColIndex, Coord2D, RowIndex};
 
 use crate::camerasxml_parser::color;
 
