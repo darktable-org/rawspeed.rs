@@ -8,6 +8,9 @@ on:
 env:
   SRC_DIR: ${{ github.workspace }}/rawspeed.rs
 
+permissions:
+  security-events: write
+
 jobs:
   linux:
     runs-on: ${{ inputs.runs-on }}
