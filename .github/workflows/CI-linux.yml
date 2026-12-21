@@ -180,6 +180,7 @@ jobs:
           ENDIANNESS=little
           fi
           echo "ENDIANNESS=$(echo ${ENDIANNESS})" >> "${GITHUB_ENV}"
+          touch "$HOME/.custom-env"
       - name: Install eatmydata
         timeout-minutes: 1
         shell: podman exec --env GITHUB_ENV --env RUSTFLAGS --env RUSTDOCFLAGS --interactive --tty container sh -u "{0}"
@@ -199,6 +200,7 @@ jobs:
             curl \
             git \
             gpg \
+            xz-utils \
           "
           if    [ "${{ inputs.job-flavor }}" != "doc" ] \
              && [ "${{ inputs.job-flavor }}" != "SonarQube" ]; then
@@ -280,11 +282,6 @@ jobs:
           if [ "${{ inputs.builder-target }}" = "i686" ]; then
           dpkg --add-architecture i386
           fi
-          if [ "${{ inputs.rust-toolchain-abi }}" = "gnu" ]; then
-          PACKAGES="${PACKAGES} \
-            mingw-w64 \
-          "
-          fi
           PACKAGES="${PACKAGES} \
             wine \
           "
@@ -325,7 +322,8 @@ jobs:
           RUST_COMPONENTS=""
           RUST_CRATES=""
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none --profile minimal -y
-          . "$HOME/.cargo/env"
+          echo '. "$HOME/.cargo/env"' >> "$HOME/.custom-env"
+          . "$HOME/.custom-env"
           rustup toolchain install ${{ inputs.rust-toolchain-name }} --allow-downgrade --profile minimal
           rustup default ${{ inputs.rust-toolchain-name }}
           rustup target add ${{ env.RUST_TARGET }}
@@ -383,12 +381,12 @@ jobs:
           path: 'msvc-wine'
           fetch-depth: 1
           set-safe-directory: ${{ github.workspace }}
-      - name: Perform msvc-wine stuff
+      - name: Perform msvc-wine stuff (for mscvc abi)
         timeout-minutes: 2
         if: inputs.target-os == 'windows' && inputs.rust-toolchain-abi == 'msvc'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd msvc-wine
           if [ "${{ inputs.builder-target }}" = "x86_64" ]; then
           MSVC_ARCH=x64
@@ -406,6 +404,21 @@ jobs:
           export PATH=\$BIN:$PATH
           BIN=\$BIN . $(pwd)/msvcenv-native.sh
           EOT
+      - name: Install llvm-mingw (for gnullvm abi)
+        timeout-minutes: 10
+        if: inputs.target-os == 'windows' && inputs.rust-toolchain-abi == 'gnullvm'
+        env:
+          LLVM_MINGW_VERSION: "20261215"
+        run: |
+          set -xe
+          DIR="llvm-mingw-${{ env.LLVM_MINGW_VERSION }}-ucrt-ubuntu-22.04-${{ inputs.builder-host }}"
+          ARCHIVE="${DIR}.tar.xz"
+          curl -fsSLO "https://github.com/mstorsjo/llvm-mingw/releases/download/${{ env.LLVM_MINGW_VERSION }}/${ARCHIVE}"
+          tar -xf "${ARCHIVE}"
+          rm "${ARCHIVE}"
+          mkdir -p /opt
+          mv "${DIR}" /opt/llvm-mingw
+          echo 'export PATH="/opt/llvm-mingw/bin:$PATH"' >> "$HOME/.custom-env"
       - name: Fetch/Checkout RawSpeed.RS git repo
         timeout-minutes: 1
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -438,7 +451,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo fetch --target ${{ env.RUST_TARGET }}
           echo "CARGO_NET_OFFLINE=true" >> "$HOME/.cargo/env"
@@ -447,7 +460,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo check --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --lib
       - name: Run cargo check (tests)
@@ -455,7 +468,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo check --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --tests
       - name: Run cargo check (bins)
@@ -463,7 +476,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo check --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --bins
       - name: Run cargo check (benches)
@@ -471,7 +484,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo check --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --benches
       - name: Run cargo check (... rest)
@@ -479,7 +492,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo check --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --all-targets
       - name: Run Clippy (libs)
@@ -487,7 +500,7 @@ jobs:
         if: inputs.job-flavor == 'plain' && env.RUN_CLIPPY == 'true'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo clippy --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --lib
       - name: Run Clippy (tests)
@@ -495,7 +508,7 @@ jobs:
         if: inputs.job-flavor == 'plain' && env.RUN_CLIPPY == 'true'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo clippy --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --tests
       - name: Run Clippy (bins)
@@ -503,7 +516,7 @@ jobs:
         if: inputs.job-flavor == 'plain' && env.RUN_CLIPPY == 'true'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo clippy --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --bins
       - name: Run Clippy (benches)
@@ -511,7 +524,7 @@ jobs:
         if: inputs.job-flavor == 'plain' && env.RUN_CLIPPY == 'true'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo clippy --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --benches
       - name: Run Clippy (... rest)
@@ -519,7 +532,7 @@ jobs:
         if: inputs.job-flavor == 'plain' && env.RUN_CLIPPY == 'true'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo clippy --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --all-targets
       - name: Run cargo build (libs)
@@ -527,7 +540,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo build --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --lib
       - name: Run cargo build (tests)
@@ -535,7 +548,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo build --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --tests
       - name: Run cargo build (bins)
@@ -543,7 +556,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo build --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --bins
       - name: Run cargo build (benches)
@@ -551,7 +564,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo build --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --benches
       - name: Run cargo build (... rest)
@@ -559,7 +572,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo build --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }} --all-features --all-targets
       - name: Run tests
@@ -567,7 +580,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo test --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }}
       - name: Run tests to collect code coverage
@@ -577,7 +590,7 @@ jobs:
           RUSTFLAGS: "-C instrument-coverage"
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo clean
           cargo llvm-cov --no-report --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }}
@@ -586,7 +599,7 @@ jobs:
         if: env.WITH_CODE_COVERAGE == 'true'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo llvm-cov report --codecov --output-path ${{ env.SRC_DIR }}/codecov.json --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }}
       - name: Upload coverage reports to Codecov
@@ -612,7 +625,7 @@ jobs:
         if: inputs.job-flavor == 'Miri'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo miri nextest run --target ${{ env.RUST_TARGET }}
       - name: Run tests under Sanitizer
@@ -620,7 +633,7 @@ jobs:
         if: inputs.job-flavor == 'ASAN' || inputs.job-flavor == 'MSAN' || inputs.job-flavor == 'TSAN'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           BUILD_ARGS=""
           FLAGS=""
           BUILD_ARGS="${BUILD_ARGS} -Z build-std"
@@ -643,7 +656,7 @@ jobs:
         if: inputs.job-flavor == 'Mutants'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           FAILURE=0
           for PKG in $(dasel -r toml -w yaml -f "${{ env.SRC_DIR }}/Cargo.toml" -s 'workspace.members.all()'); do
@@ -675,7 +688,7 @@ jobs:
         if: inputs.job-flavor == 'plain'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo test --benches --target ${{ env.RUST_TARGET }} --profile ${{ inputs.build-profile }}
       - name: Perform SonarQube static analysis
@@ -695,7 +708,7 @@ jobs:
         if: inputs.job-flavor == 'doc'
         run: |
           set -xe
-          . "$HOME/.cargo/env"
+          . "$HOME/.custom-env"
           cd "${{ env.SRC_DIR }}"
           cargo doc
           if [ ! -f ${{ env.SRC_DIR }}/target/doc/index.* ]; then

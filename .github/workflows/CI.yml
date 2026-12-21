@@ -96,13 +96,11 @@ jobs:
           - { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64", vendor: "pc", os: "windows" }
         distro:
           - { image: "debian:trixie-slim", LLVM: 22 }
-        abi: [ gnu, msvc ]
+        abi: [ msvc, gnullvm ]
         rust-toolchain-name: [ stable, nightly ]
         build-profile: [ dev, release ]
         job-flavor: [ plain ]
         exclude:
-          - stack: { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64", vendor: "pc", os: "windows" }
-            abi: gnu
           - stack: { runs-on: "ubuntu-latest",    host: "x86_64",  target: "i686",    vendor: "pc", os: "windows" }
             abi: msvc
     uses: ./.github/workflows/CI-linux.yml
@@ -248,13 +246,11 @@ jobs:
           - { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64", vendor: "pc", os: "windows" }
         distro:
           - { image: "debian:trixie-slim", LLVM: 22 }
-        abi: [ gnu, msvc ]
+        abi: [ msvc, gnullvm ]
         rust-toolchain-name: [ nightly ]
         build-profile: [ dev ]
         job-flavor: [ Miri ]
         exclude:
-          - stack: { runs-on: "ubuntu-24.04-arm", host: "aarch64", target: "aarch64", vendor: "pc", os: "windows" }
-            abi: gnu
           - stack: { runs-on: "ubuntu-latest",    host: "x86_64",  target: "i686",    vendor: "pc", os: "windows" }
             abi: msvc
     uses: ./.github/workflows/CI-linux.yml
