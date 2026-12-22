@@ -142,7 +142,7 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
   linux-slow-native:
-    needs: [ linux-fast-native, linux-fast-cross, windows-fast, macOS ]
+    needs: [ linux-fast-native, linux-fast-cross, windows-fast ]
     strategy:
       fail-fast: false
       matrix:
@@ -199,7 +199,7 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
   linux-slow-cross:
-    needs: [ linux-fast-native, linux-fast-cross, windows-fast, macOS ]
+    needs: [ linux-fast-native, linux-fast-cross, windows-fast ]
     strategy:
       fail-fast: false
       matrix:
@@ -235,7 +235,7 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
   windows-slow:
-    needs: [ linux-fast-native, linux-fast-cross, windows-fast, macOS ]
+    needs: [ linux-fast-native, linux-fast-cross, windows-fast ]
     strategy:
       fail-fast: false
       matrix:
@@ -277,7 +277,7 @@ jobs:
       runs-on: ubuntu-latest
   SonarQube:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
-    needs: [ linux-fast-native, linux-fast-cross, windows-fast, macOS,
+    needs: [ linux-fast-native, linux-fast-cross, windows-fast,
              linux-slow-native, linux-slow-cross, windows-slow]
     uses: ./.github/workflows/CI-linux.yml
     with:
@@ -296,7 +296,7 @@ jobs:
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
   build-docs:
-    needs: [ linux-fast-native, linux-fast-cross, windows-fast, macOS,
+    needs: [ linux-fast-native, linux-fast-cross, windows-fast,
              linux-slow-native, linux-slow-cross, windows-slow]
     uses: ./.github/workflows/CI-linux.yml
     with:
