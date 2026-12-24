@@ -75,25 +75,21 @@ macro_rules! impl_test {
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn naive_test() {
     impl_test!(naive);
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn sub_test() {
     impl_test!(sub);
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn euclid_test() {
     impl_test!(euclid);
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn binary_test() {
     impl_test!(binary);
 }

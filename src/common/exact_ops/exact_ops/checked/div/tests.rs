@@ -23,7 +23,6 @@ macro_rules! test_i8 {
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn u8_test() {
     test_u8!(
         (0) e/ (0) == None,
@@ -55,7 +54,6 @@ fn u8_test() {
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn i8_test() {
     test_i8!(
         (-4) e/ (-3) == None,
