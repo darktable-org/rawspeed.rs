@@ -85,7 +85,7 @@ criterion = { version = "0.8.2", default-features = false, features = [] }
 version = "0.1.0"
 authors = ["Roman Lebedev <lebedev.ri@gmail.com>"]
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.101"
 documentation = "https://rawspeed.rs"
 repository = "https://github.com/darktable-org/rawspeed.rs"
 license = "MIT OR Apache-2.0"
