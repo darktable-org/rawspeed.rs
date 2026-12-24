@@ -246,3 +246,4 @@ definition_in_module_root = { level = "allow", priority = 0 }
 assert_is_empty = { level = "allow", priority = 0 }
 chunks_exact_to_as_chunks = { level = "allow", priority = 0 }
 format_in_format_args = { level = "allow", priority = 0 }
+must_use_without_reason = { level = "allow", priority = 0 }
