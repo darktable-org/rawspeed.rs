@@ -131,15 +131,15 @@ where
     type Output;
 }
 
-impl<T> ConvertibleIntoByteRange<T> for core::ops::Range<MCUIndex<T>>
+impl<T> ConvertibleIntoByteRange<T> for core::range::Range<MCUIndex<T>>
 where
     T: BitStreamSliceConstraints,
 {
-    type Output = core::ops::Range<usize>;
+    type Output = core::range::Range<usize>;
 }
 
-impl<T> TryFrom<MCURange<T, core::ops::Range<MCUIndex<T>>>>
-    for core::ops::Range<usize>
+impl<T> TryFrom<MCURange<T, core::range::Range<MCUIndex<T>>>>
+    for core::range::Range<usize>
 where
     T: BitStreamSliceConstraints,
 {
@@ -147,28 +147,28 @@ where
 
     #[inline]
     fn try_from(
-        range: MCURange<T, core::ops::Range<MCUIndex<T>>>,
+        range: MCURange<T, core::range::Range<MCUIndex<T>>>,
     ) -> Result<Self, Self::Error> {
         let range = range.range;
         let start = *ByteIndex::try_from(range.start)?;
         let end = *ByteIndex::try_from(range.end)?;
-        Ok(core::ops::Range { start, end })
+        Ok(core::range::Range { start, end })
     }
 }
 
-impl<T> ConvertibleIntoByteRange<T> for core::ops::RangeInclusive<MCUIndex<T>>
+impl<T> ConvertibleIntoByteRange<T> for core::range::RangeInclusive<MCUIndex<T>>
 where
     T: BitStreamSliceConstraints,
 {
-    type Output = core::ops::Range<usize>;
+    type Output = core::range::Range<usize>;
 }
 
-impl<T> TryFrom<MCURange<T, core::ops::RangeInclusive<MCUIndex<T>>>>
-    for core::ops::Range<usize>
+impl<T> TryFrom<MCURange<T, core::range::RangeInclusive<MCUIndex<T>>>>
+    for core::range::Range<usize>
 where
     T: BitStreamSliceConstraints,
-    core::ops::Range<usize>: TryFrom<
-            MCURange<T, core::ops::Range<MCUIndex<T>>>,
+    core::range::Range<usize>: TryFrom<
+            MCURange<T, core::range::Range<MCUIndex<T>>>,
             Error = MCUIndexByteOverflow,
         >,
 {
@@ -176,16 +176,16 @@ where
 
     #[inline]
     fn try_from(
-        range: MCURange<T, core::ops::RangeInclusive<MCUIndex<T>>>,
+        range: MCURange<T, core::range::RangeInclusive<MCUIndex<T>>>,
     ) -> Result<Self, Self::Error> {
         let range = range.range;
-        let start = *range.start();
+        let start = range.start;
         let end = range
-            .end()
+            .last
             .val()
             .checked_add(1)
             .ok_or(MCUIndexByteOverflow)?;
-        MCURange::from(core::ops::Range {
+        MCURange::from(core::range::Range {
             start,
             end: end.into(),
         })
@@ -193,15 +193,15 @@ where
     }
 }
 
-impl<T> ConvertibleIntoByteRange<T> for core::ops::RangeFrom<MCUIndex<T>>
+impl<T> ConvertibleIntoByteRange<T> for core::range::RangeFrom<MCUIndex<T>>
 where
     T: BitStreamSliceConstraints,
 {
-    type Output = core::ops::RangeFrom<usize>;
+    type Output = core::range::RangeFrom<usize>;
 }
 
-impl<T> TryFrom<MCURange<T, core::ops::RangeFrom<MCUIndex<T>>>>
-    for core::ops::RangeFrom<usize>
+impl<T> TryFrom<MCURange<T, core::range::RangeFrom<MCUIndex<T>>>>
+    for core::range::RangeFrom<usize>
 where
     T: BitStreamSliceConstraints,
 {
@@ -209,11 +209,11 @@ where
 
     #[inline]
     fn try_from(
-        range: MCURange<T, core::ops::RangeFrom<MCUIndex<T>>>,
+        range: MCURange<T, core::range::RangeFrom<MCUIndex<T>>>,
     ) -> Result<Self, Self::Error> {
         let range = range.range;
         let start = *ByteIndex::try_from(range.start)?;
-        Ok(core::ops::RangeFrom { start })
+        Ok(core::range::RangeFrom { start })
     }
 }
 

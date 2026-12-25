@@ -4,13 +4,13 @@ use crate::range_rotation::rotated_range_iterator::RotatedRangeIterator;
 #[must_use]
 #[derive(Debug, Clone)]
 pub struct LeftRotatedRange<Idx> {
-    range: core::ops::Range<Idx>,
+    range: core::range::Range<Idx>,
     mid: usize,
 }
 
 impl<Idx> LeftRotatedRange<Idx> {
     #[inline]
-    const fn new(range: core::ops::Range<Idx>, mid: usize) -> Self {
+    const fn new(range: core::range::Range<Idx>, mid: usize) -> Self {
         Self { range, mid }
     }
 }
@@ -18,7 +18,9 @@ impl<Idx> LeftRotatedRange<Idx> {
 impl<Idx> IntoIterator for LeftRotatedRange<Idx>
 where
     Idx: Copy + PartialOrd,
-    core::ops::Range<Idx>: Clone + Iterator<Item = Idx> + ExactSizeIterator,
+    core::range::Range<Idx>: IntoIterator<Item = Idx>,
+    <std::range::Range<Idx> as IntoIterator>::IntoIter:
+        core::fmt::Debug + Clone + ExactSizeIterator,
     RotatedRangeIterator<Idx>: Iterator<Item = Idx>,
 {
     type Item = Idx;
@@ -37,7 +39,7 @@ pub trait LeftRotatableRange {
     fn rotate_left(self, mid: usize) -> LeftRotatedRange<Self::Idx>;
 }
 
-impl<Idx> LeftRotatableRange for core::ops::Range<Idx>
+impl<Idx> LeftRotatableRange for core::range::Range<Idx>
 where
     LeftRotatedRange<Idx>: IntoIterator<Item = Idx>,
 {

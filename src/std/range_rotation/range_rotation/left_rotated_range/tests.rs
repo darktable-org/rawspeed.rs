@@ -5,11 +5,11 @@ fn exhaustive_test() {
     let max_range = 0_u8..=6;
     for lb in max_range.clone() {
         for ub in max_range.clone() {
-            let cur_range = lb..ub;
-            let len = cur_range.len();
+            let cur_range = core::range::Range::from(lb..ub);
+            let len = cur_range.into_iter().len();
             for shamt in 0..=3 * len {
                 let correct = {
-                    let mut v = cur_range.clone().collect::<Vec<_>>();
+                    let mut v = cur_range.into_iter().collect::<Vec<_>>();
                     if len != 0 {
                         v.rotate_left(shamt % len);
                     }
@@ -29,7 +29,7 @@ macro_rules! test {
     ($($lb:literal..$ub:literal r<< $mid:literal == $res:tt,)+) => {
         $(
             {
-                let actual = LeftRotatableRange::rotate_left($lb..$ub, $mid)
+                let actual = LeftRotatableRange::rotate_left(core::range::Range::from(u8::from($lb)..$ub), $mid)
                     .into_iter().collect::<Vec<_>>();
                 let expected_output = $res;
                 assert_eq!(actual, expected_output);

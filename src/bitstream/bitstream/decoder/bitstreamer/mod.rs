@@ -73,7 +73,7 @@ impl<T, R, ByteArray> BitStreamerDefaultCacheFillImpl<T, ByteArray>
     for BitStreamerBase<'_, T, ByteArray, R>
 where
     T: Clone + Copy + BitOrderTrait + BitStreamTraits+ BitStreamerTraits<ByteArray>,
-    <T as BitStreamerTraits<ByteArray>>::ByteArray: core::ops::Index<core::ops::RangeFull, Output = [u8]> + ConcatBytesNe,
+    <T as BitStreamerTraits<ByteArray>>::ByteArray: core::ops::Index<core::range::RangeFull, Output = [u8]> + ConcatBytesNe,
     <<T as BitStreamerTraits<ByteArray>>::ByteArray as ConcatBytesNe>::Output: BitStreamCacheData,
     <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64> + BitStreamFlowTrait<<<T as BitStreamerTraits<ByteArray>>::ByteArray as ConcatBytesNe>::Output>,
     for<'b> <T as BitStreamTraits>::MCUByteArrayType: TryFrom<&'b [u8]> + ConcatBytesNe,
@@ -282,7 +282,7 @@ where
     <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
     <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + Clone + Copy +BitStreamCache,
     for<'a> <T as BitStreamerTraits<ByteArray>>::ByteArray: Default
-        + core::ops::IndexMut<core::ops::RangeFull, Output = [u8]>
+        + core::ops::IndexMut<core::range::RangeFull, Output = [u8]>
         + TryFrom<&'a [u8]>,
     for<'a> <<T as BitStreamerTraits<ByteArray>>::ByteArray as TryFrom<&'a [u8]>>::Error: core::fmt::Debug,
     Self: BitStreamerCacheFillImpl<T, ByteArray>,

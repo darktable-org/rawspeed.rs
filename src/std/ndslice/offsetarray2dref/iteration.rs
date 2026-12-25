@@ -14,7 +14,7 @@ pub struct Rows<'a, 'b, T> {
 #[derive(Debug, Clone)]
 pub struct RowIterator<'a, 'b, T> {
     underlying: &'b OffsetArray2DRef<'a, T>,
-    rows: <core::ops::Range<usize> as IntoIterator>::IntoIter,
+    rows: <core::range::Range<usize> as IntoIterator>::IntoIter,
 }
 
 #[non_exhaustive]
@@ -37,7 +37,7 @@ pub struct Columns<'a, 'b, 'c, T> {
 #[derive(Debug, Clone)]
 pub struct ColumnIterator<'a, 'b, 'c, T> {
     underlying: &'c Row<'a, 'b, T>,
-    cols: <core::ops::Range<usize> as IntoIterator>::IntoIter,
+    cols: <core::range::Range<usize> as IntoIterator>::IntoIter,
 }
 
 #[non_exhaustive]
@@ -71,7 +71,7 @@ impl<'a, 'b, T> IntoIterator for Rows<'a, 'b, T> {
 impl<'a, 'b, T> RowIterator<'a, 'b, T> {
     #[inline]
     fn new(underlying: &'b OffsetArray2DRef<'a, T>) -> Self {
-        let rows = 0..underlying.num_rows().get();
+        let rows = core::range::Range::from(0..underlying.num_rows().get());
         let rows = rows.into_iter();
         Self { underlying, rows }
     }
@@ -124,7 +124,9 @@ impl<'a, 'b, 'c, T> IntoIterator for Columns<'a, 'b, 'c, T> {
 impl<'a, 'b, 'c, T> ColumnIterator<'a, 'b, 'c, T> {
     #[inline]
     fn new(underlying: &'c Row<'a, 'b, T>) -> Self {
-        let cols = 0..underlying.underlying.row_length().get();
+        let cols = core::range::Range::from(
+            0..underlying.underlying.row_length().get(),
+        );
         let cols = cols.into_iter();
         Self { underlying, cols }
     }
