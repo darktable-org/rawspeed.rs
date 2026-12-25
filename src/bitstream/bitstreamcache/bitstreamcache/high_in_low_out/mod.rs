@@ -1,4 +1,3 @@
-use rawspeed_common_bit_manip::bit_manip::extract_low_bits;
 use rawspeed_common_bitseq::bitseq::{BitLen, BitSeq};
 
 use crate::bitstreamcache::{
@@ -59,7 +58,7 @@ where
         assert!(count <= Self::SIZE);
         assert!(count != 0);
         assert!(count <= self.fill_level);
-        let bits = extract_low_bits(self.cache, count);
+        let bits = self.cache.extract_low_bits(count);
         BitSeq::new(BitLen::new(count), bits).unwrap()
     }
 

@@ -1,6 +1,4 @@
-use rawspeed_common_bit_manip::bit_manip::{
-    ExtractLowBitsConstraints, extract_low_bits,
-};
+use rawspeed_common_bit_manip::bit_manip::ExtractLowBits;
 use rawspeed_common_generic_num::generic_num::common::Bitwidth;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,11 +25,11 @@ impl core::ops::Deref for BitLen {
 }
 
 pub trait BitSeqConstraints:
-    Clone + Copy + Bitwidth + PartialEq + ExtractLowBitsConstraints
+    Clone + Copy + Bitwidth + PartialEq + ExtractLowBits
 {
 }
 impl<T> BitSeqConstraints for T where
-    T: Clone + Copy + Bitwidth + PartialEq + ExtractLowBitsConstraints
+    T: Clone + Copy + Bitwidth + PartialEq + ExtractLowBits
 {
 }
 
@@ -96,7 +94,7 @@ where
     fn trunc(self, new_len: BitLen) -> Self {
         assert!(*new_len <= T::BITWIDTH);
         assert!(*new_len < *self.len());
-        let bits = extract_low_bits(self.zext(), *new_len);
+        let bits = self.zext().extract_low_bits(*new_len);
         Self::new_unchecked(new_len, bits)
     }
 

@@ -1,48 +1,48 @@
-use rawspeed_common_generic_num::generic_num::common::{
-    Bitwidth, ConstZero, Integer,
-};
+use rawspeed_common_generic_num::generic_num::common::{Bitwidth, ConstZero};
 
-#[inline]
-pub fn extract_high_bits<T>(value: T, num_bits: u32) -> T
+pub trait ExtractHighBits {
+    #[must_use]
+    fn extract_high_bits(self, num_bits: u32) -> Self;
+}
+
+impl<T> ExtractHighBits for T
 where
-    T: Integer + core::ops::Shr<u32, Output = T>,
+    T: ConstZero + Bitwidth + core::ops::Shr<u32, Output = T>,
 {
-    if num_bits == 0 {
-        return <T>::ZERO;
+    #[inline]
+    fn extract_high_bits(self, num_bits: u32) -> Self {
+        if num_bits == 0 {
+            return <T as ConstZero>::ZERO;
+        }
+        assert!(num_bits <= <T as Bitwidth>::BITWIDTH);
+        let num_low_bits_to_skip = <T as Bitwidth>::BITWIDTH - num_bits;
+        assert!(num_low_bits_to_skip < <T as Bitwidth>::BITWIDTH);
+        self >> num_low_bits_to_skip
     }
-    assert!(num_bits <= T::BITWIDTH);
-    let num_low_bits_to_skip = T::BITWIDTH - num_bits;
-    assert!(num_low_bits_to_skip < T::BITWIDTH);
-    value >> num_low_bits_to_skip
 }
 
-pub trait ExtractLowBitsConstraints:
-    Bitwidth
-    + ConstZero
-    + core::ops::Shl<u32, Output = Self>
-    + core::ops::Shr<u32, Output = Self>
-{
-}
-impl<T> ExtractLowBitsConstraints for T where
-    T: Bitwidth
-        + ConstZero
-        + core::ops::Shl<u32, Output = Self>
-        + core::ops::Shr<u32, Output = Self>
-{
+pub trait ExtractLowBits {
+    #[must_use]
+    fn extract_low_bits(self, num_bits: u32) -> Self;
 }
 
-#[inline]
-pub fn extract_low_bits<T>(value: T, num_bits: u32) -> T
+impl<T> ExtractLowBits for T
 where
-    T: ExtractLowBitsConstraints,
+    T: ConstZero
+        + Bitwidth
+        + core::ops::Shl<u32, Output = T>
+        + core::ops::Shr<u32, Output = T>,
 {
-    if num_bits == 0 {
-        return <T>::ZERO;
+    #[inline]
+    fn extract_low_bits(self, num_bits: u32) -> Self {
+        if num_bits == 0 {
+            return <T as ConstZero>::ZERO;
+        }
+        assert!(num_bits <= <T as Bitwidth>::BITWIDTH);
+        let num_high_padding_bits = <T as Bitwidth>::BITWIDTH - num_bits;
+        assert!(num_high_padding_bits < <T as Bitwidth>::BITWIDTH);
+        (self << num_high_padding_bits) >> num_high_padding_bits
     }
-    assert!(num_bits <= T::BITWIDTH);
-    let num_high_padding_bits = T::BITWIDTH - num_bits;
-    assert!(num_high_padding_bits < T::BITWIDTH);
-    (value << num_high_padding_bits) >> num_high_padding_bits
 }
 
 //------------------------------------------------------------------------------
