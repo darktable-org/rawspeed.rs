@@ -8,7 +8,6 @@ fn len_cap() {
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn new_zext_tests() {
     macro_rules! test {
         ($expr:literal as $bit:literal-bit) => {

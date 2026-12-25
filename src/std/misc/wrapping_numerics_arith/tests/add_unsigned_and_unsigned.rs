@@ -58,7 +58,6 @@ macro_rules! test {
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn add_test() {
     test!(
         //

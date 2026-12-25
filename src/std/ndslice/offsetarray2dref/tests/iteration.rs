@@ -68,7 +68,6 @@ fn basic_negative_test() {
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn exhaustive_test() {
     let max_size = {
         #[cfg(not(miri))]

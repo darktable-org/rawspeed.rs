@@ -43,7 +43,6 @@ macro_rules! test {
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn rotate_test() {
     test!(
         //

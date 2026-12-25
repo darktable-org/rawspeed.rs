@@ -85,7 +85,7 @@ criterion = { version = "0.8.2", default-features = false, features = [] }
 version = "0.1.0"
 authors = ["Roman Lebedev <lebedev.ri@gmail.com>"]
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.101"
 documentation = "https://rawspeed.rs"
 repository = "https://github.com/darktable-org/rawspeed.rs"
 license = "MIT OR Apache-2.0"
@@ -105,22 +105,23 @@ panic = 'unwind'
 # Enable all lint groups provided by rustc:
 warnings = { level = "warn", priority = -1 }
 deprecated_safe = { level = "warn", priority = -1 }
-future_incompatible = { level = "warn", priority = -1 }
-keyword_idents = { level = "warn", priority = -1 }
-let_underscore = { level = "warn", priority = -1 }
-nonstandard_style = { level = "warn", priority = -1 }
-refining_impl_trait = { level = "warn", priority = -1 }
 rust_2018_compatibility = { level = "warn", priority = -1 }
-rust_2018_idioms = { level = "warn", priority = -1 }
-rust_2021_compatibility = { level = "warn", priority = -1 }
 rust_2024_compatibility = { level = "warn", priority = -1 }
-unknown_or_malformed_diagnostic_attributes = { level = "warn", priority = -1 }
+rust_2021_compatibility = { level = "warn", priority = -1 }
+future_incompatible = { level = "warn", priority = -1 }
+nonstandard_style = { level = "warn", priority = -1 }
 unused = { level = "warn", priority = -1 }
+let_underscore = { level = "warn", priority = -1 }
+rust_2018_idioms = { level = "warn", priority = -1 }
+keyword_idents = { level = "warn", priority = -1 }
+refining_impl_trait = { level = "warn", priority = -1 }
+unknown_or_malformed_diagnostic_attributes = { level = "warn", priority = -1 }
 
 # Enable all lint checks provided by rustc, that are normally Allowed:
 absolute_paths_not_starting_with_crate = { level = "warn", priority = -1 }
 ambiguous_negative_literals = { level = "warn", priority = -1 }
 closure_returning_async_block = { level = "warn", priority = -1 }
+dead_code_pub_in_binary = { level = "warn", priority = -1 }
 deprecated_in_future = { level = "warn", priority = -1 }
 deprecated_safe_2024 = { level = "warn", priority = -1 }
 deref_into_dyn_supertrait = { level = "warn", priority = -1 }
@@ -134,13 +135,14 @@ impl_trait_redundant_captures = { level = "warn", priority = -1 }
 keyword_idents_2018 = { level = "warn", priority = -1 }
 keyword_idents_2024 = { level = "warn", priority = -1 }
 let_underscore_drop = { level = "warn", priority = -1 }
-linker_messages = { level = "warn", priority = -1 }
+linker_info = { level = "warn", priority = -1 }
 macro_use_extern_crate = { level = "warn", priority = -1 }
 meta_variable_misuse = { level = "warn", priority = -1 }
 missing_copy_implementations = { level = "warn", priority = -1 }
 missing_debug_implementations = { level = "warn", priority = -1 }
 missing_unsafe_on_extern = { level = "warn", priority = -1 }
 non_ascii_idents = { level = "warn", priority = -1 }
+raw_borrows_via_references = { level = "warn", priority = -1 }
 redundant_imports = { level = "warn", priority = -1 }
 redundant_lifetimes = { level = "warn", priority = -1 }
 rust_2021_incompatible_closure_captures = { level = "warn", priority = -1 }
@@ -168,13 +170,15 @@ unused_qualifications = { level = "warn", priority = -1 }
 variant_size_differences = { level = "warn", priority = -1 }
 
 # Allow lints that are still unstable
-# fuzzy_provenance_casts = { level = "warn", priority = -1 }
-# lossy_provenance_casts = { level = "warn", priority = -1 }
+# deprecated_llvm_intrinsic = { level = "warn", priority = -1 }
+# edition_future_compatibility = { level = "warn", priority = -1 }
+# implicit_provenance_casts = { level = "warn", priority = -1 }
 # multiple_supertrait_upcastable = { level = "warn", priority = -1 }
 # must_not_suspend = { level = "warn", priority = -1 }
 # non_exhaustive_omitted_patterns = { level = "warn", priority = -1 }
 # resolving_to_items_shadowing_supertrait_items = { level = "warn", priority = -1 }
 # shadowing_supertrait_items = { level = "warn", priority = -1 }
+# unmarked_unchecked_type_aliases = { level = "warn", priority = -1 }
 # unqualified_local_imports = { level = "warn", priority = -1 }
 
 # Allow lints that still trigger
@@ -246,3 +250,4 @@ definition_in_module_root = { level = "allow", priority = 0 }
 assert_is_empty = { level = "allow", priority = 0 }
 chunks_exact_to_as_chunks = { level = "allow", priority = 0 }
 format_in_format_args = { level = "allow", priority = 0 }
+must_use_without_reason = { level = "allow", priority = 0 }

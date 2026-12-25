@@ -66,13 +66,11 @@ macro_rules! impl_test {
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn naive_test() {
     impl_test!(<u8 as naive::LCM>::lcm);
 }
 
 #[test]
-#[expect(clippy::cognitive_complexity)]
 fn intersect_test() {
     impl_test!(<u8 as intersect::LCM>::lcm);
 }
