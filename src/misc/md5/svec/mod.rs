@@ -67,14 +67,14 @@ where
     }
 }
 
-impl<T, const N: usize> core::ops::Index<core::ops::RangeFull> for SVec<T, N>
+impl<T, const N: usize> core::ops::Index<core::range::RangeFull> for SVec<T, N>
 where
     T: Copy + ConstZero,
 {
     type Output = [T];
 
     #[inline]
-    fn index(&self, index: core::ops::RangeFull) -> &Self::Output {
+    fn index(&self, index: core::range::RangeFull) -> &Self::Output {
         assert_eq!(self.len(), N, "Buffer is not full yet!");
         self.buf.get(index).unwrap()
     }

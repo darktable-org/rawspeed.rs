@@ -71,7 +71,7 @@ impl<T, ByteArray> BitStreamByteSequenceRead
 where
     T: BitStreamSliceConstraints,
     for<'b> ByteArray: Default
-        + core::ops::IndexMut<core::ops::RangeFull, Output = [u8]>
+        + core::ops::IndexMut<core::range::RangeFull, Output = [u8]>
         + TryFrom<&'b [u8]>,
     for<'b> <ByteArray as TryFrom<&'b [u8]>>::Error: core::fmt::Debug,
 {

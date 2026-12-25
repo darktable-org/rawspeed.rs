@@ -4,13 +4,13 @@ use crate::range_rotation::rotated_range_iterator::RotatedRangeIterator;
 #[must_use]
 #[derive(Debug, Clone)]
 pub struct RotatedRange<Idx> {
-    range: core::ops::Range<Idx>,
+    range: core::range::Range<Idx>,
     mid: isize,
 }
 
 impl<Idx> RotatedRange<Idx> {
     #[inline]
-    const fn new(range: core::ops::Range<Idx>, mid: isize) -> Self {
+    const fn new(range: core::range::Range<Idx>, mid: isize) -> Self {
         Self { range, mid }
     }
 }
@@ -18,7 +18,9 @@ impl<Idx> RotatedRange<Idx> {
 impl<Idx> IntoIterator for RotatedRange<Idx>
 where
     Idx: Copy + PartialOrd,
-    core::ops::Range<Idx>: Clone + Iterator<Item = Idx> + ExactSizeIterator,
+    core::range::Range<Idx>: IntoIterator<Item = Idx>,
+    <core::range::Range<Idx> as IntoIterator>::IntoIter:
+        core::fmt::Debug + Clone + ExactSizeIterator,
     RotatedRangeIterator<Idx>: Iterator<Item = Idx>,
 {
     type Item = Idx;
@@ -44,7 +46,7 @@ pub trait RotatableRange {
     fn rotate(self, mid: isize) -> RotatedRange<Self::Idx>;
 }
 
-impl<Idx> RotatableRange for core::ops::Range<Idx>
+impl<Idx> RotatableRange for core::range::Range<Idx>
 where
     RotatedRange<Idx>: IntoIterator<Item = Idx>,
 {

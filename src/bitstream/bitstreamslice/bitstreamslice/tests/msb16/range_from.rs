@@ -2,22 +2,28 @@ use super::*;
 
 #[test]
 fn index_test() {
-    let index = MCUIndex::<T>::new(1)..;
+    let index = core::range::RangeFrom::from(MCUIndex::<T>::new(1)..);
     let index_usize = MCURange::from(index).try_into();
-    assert_eq!(index_usize, Ok(2..));
+    assert_eq!(index_usize, Ok(core::range::RangeFrom::from(2..)));
 }
 
 #[test]
 fn index_almost_ov_begin_test() {
-    let index = MCUIndex::<T>::new(usize::MAX / 2)..;
+    let index =
+        core::range::RangeFrom::from(MCUIndex::<T>::new(usize::MAX / 2)..);
     let index_usize = MCURange::from(index).try_into();
-    assert_eq!(index_usize, Ok((usize::MAX - 1)..));
+    assert_eq!(
+        index_usize,
+        Ok(core::range::RangeFrom::from((usize::MAX - 1)..))
+    );
 }
 
 #[test]
 fn index_ov_begin_test() {
-    let index = MCUIndex::<T>::new(1 + (usize::MAX / 2))..;
-    let index_usize: Result<core::ops::RangeFrom<_>, MCUIndexByteOverflow> =
+    let index = core::range::RangeFrom::from(
+        MCUIndex::<T>::new(1 + (usize::MAX / 2))..,
+    );
+    let index_usize: Result<core::range::RangeFrom<_>, MCUIndexByteOverflow> =
         MCURange::from(index).try_into();
     assert_eq!(index_usize, Err(MCUIndexByteOverflow));
 }
@@ -29,7 +35,7 @@ macro_rules! test {
                 let expected_output: [u8; _] = $res;
                 let slice = BitStreamSlice::<T>::new(&input).unwrap();
                 let expected_subslice = BitStreamSlice::<T>::new(&expected_output).unwrap();
-                let index = MCUIndex::<T>::new($lb)..;
+                let index = core::range::RangeFrom::from(MCUIndex::<T>::new($lb)..);
                 let new_slice = slice.get(index);
                 assert_eq!(new_slice, Some(expected_subslice));
             )+

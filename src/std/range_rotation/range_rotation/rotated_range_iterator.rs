@@ -3,32 +3,36 @@
 #[derive(Debug, Clone)]
 pub struct RotatedRangeIterator<Idx>
 where
-    core::ops::Range<Idx>: Iterator<Item = Idx>,
+    core::range::Range<Idx>: IntoIterator<Item = Idx>,
+    <core::range::Range<Idx> as IntoIterator>::IntoIter:
+        core::fmt::Debug + Clone,
 {
-    bounds: core::ops::Range<Idx>,
+    bounds: core::range::Range<Idx>,
     range: core::iter::Chain<
-        <core::ops::Range<Idx> as IntoIterator>::IntoIter,
-        <core::ops::Range<Idx> as IntoIterator>::IntoIter,
+        <core::range::Range<Idx> as IntoIterator>::IntoIter,
+        <core::range::Range<Idx> as IntoIterator>::IntoIter,
     >,
 }
 
 impl<Idx> RotatedRangeIterator<Idx>
 where
     Idx: Copy + PartialOrd,
-    core::ops::Range<Idx>: Iterator<Item = Idx> + ExactSizeIterator,
+    core::range::Range<Idx>: IntoIterator<Item = Idx>,
+    <core::range::Range<Idx> as IntoIterator>::IntoIter:
+        core::fmt::Debug + Clone + ExactSizeIterator,
 {
     #[inline]
     pub(in crate::range_rotation) fn new<F>(
-        range: core::ops::Range<Idx>,
+        range: core::range::Range<Idx>,
         index: F,
     ) -> Self
     where
         F: FnOnce(core::num::NonZero<usize>) -> usize,
     {
-        let mid_elt = match range.len().try_into() {
+        let mid_elt = match range.into_iter().len().try_into() {
             Ok(range_len) => {
                 let mid = index(range_len);
-                let elt = range.clone().nth(mid % range_len);
+                let elt = range.into_iter().nth(mid % range_len);
                 #[expect(unsafe_code, clippy::undocumented_unsafe_blocks)]
                 unsafe {
                     elt.unwrap_unchecked()
@@ -36,11 +40,11 @@ where
             }
             Err(_) => range.start,
         };
-        let front_part = mid_elt..range.end;
-        let back_part = range.start..mid_elt;
+        let front_part = core::range::Range::from(mid_elt..range.end);
+        let back_part = core::range::Range::from(range.start..mid_elt);
         RotatedRangeIterator {
             bounds: range,
-            range: front_part.chain(back_part),
+            range: front_part.into_iter().chain(back_part),
         }
     }
 }
@@ -49,7 +53,9 @@ where
 impl<Idx> Iterator for RotatedRangeIterator<Idx>
 where
     Idx: PartialOrd,
-    core::ops::Range<Idx>: Iterator<Item = Idx>,
+    core::range::Range<Idx>: IntoIterator<Item = Idx>,
+    <core::range::Range<Idx> as IntoIterator>::IntoIter:
+        core::fmt::Debug + Clone,
 {
     type Item = Idx;
 

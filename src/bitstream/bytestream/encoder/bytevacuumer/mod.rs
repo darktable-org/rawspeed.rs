@@ -29,7 +29,7 @@ where
         T: ToBits,
         <T as ToBits>::Output: SwapBytes + ToNeBytes,
         <<T as ToBits>::Output as ToNeBytes>::Output:
-            core::ops::Index<core::ops::RangeFull, Output = [u8]>,
+            core::ops::Index<core::range::RangeFull, Output = [u8]>,
     {
         let val = val.to_bits();
         let val =

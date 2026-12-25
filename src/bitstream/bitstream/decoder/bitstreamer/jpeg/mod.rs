@@ -38,7 +38,7 @@ impl<R, ByteArray> BitStreamerCacheFillImpl<T, ByteArray>
 where
     R: BitStreamByteSequenceRead,
     for<'a> ByteArray: Default
-        + core::ops::Index<core::ops::RangeFull, Output = [u8]>
+        + core::ops::Index<core::range::RangeFull, Output = [u8]>
         + TryFrom<&'a [u8]>
         + ConcatBytesNe
         + DoubleLengthByteArray,
@@ -46,8 +46,8 @@ where
     u64: From<<ByteArray as ConcatBytesNe>::Output>,
     for<'a> <ByteArray as TryFrom<&'a [u8]>>::Error: core::fmt::Debug,
     <T as BitStreamerTraits<ByteArray>>::ByteArray: core::ops::Index<usize, Output = u8>
-        + core::ops::Index<core::ops::Range<usize>, Output = [u8]>
-        + core::ops::Index<core::ops::RangeFull, Output = [u8]>,
+        + core::ops::Index<core::range::Range<usize>, Output = [u8]>
+        + core::ops::Index<core::range::RangeFull, Output = [u8]>,
 {
     #[inline]
     fn fill_cache_impl(
@@ -56,7 +56,8 @@ where
     ) -> usize {
         let n = ByteArray::default()[..].len();
         assert!(input[..].len().is_multiple_of(2));
-        let chunk: ByteArray = input[0..n].try_into().unwrap();
+        let chunk: ByteArray =
+            input[core::range::Range::from(0..n)].try_into().unwrap();
         if chunk[..].iter().all(|byte| *byte != 0xFF_u8) {
             let chunk = chunk.concat_bytes_ne();
             let chunk = chunk.get_byte_swapped(
