@@ -103,19 +103,19 @@ panic = 'unwind'
 
 [workspace.lints.rust]
 # Enable all lint groups provided by rustc:
-warnings = { level = "warn", priority = -1 }
 deprecated_safe = { level = "warn", priority = -1 }
-rust_2018_compatibility = { level = "warn", priority = -1 }
-rust_2024_compatibility = { level = "warn", priority = -1 }
-rust_2021_compatibility = { level = "warn", priority = -1 }
 future_incompatible = { level = "warn", priority = -1 }
-nonstandard_style = { level = "warn", priority = -1 }
-unused = { level = "warn", priority = -1 }
-let_underscore = { level = "warn", priority = -1 }
-rust_2018_idioms = { level = "warn", priority = -1 }
 keyword_idents = { level = "warn", priority = -1 }
+let_underscore = { level = "warn", priority = -1 }
+nonstandard_style = { level = "warn", priority = -1 }
 refining_impl_trait = { level = "warn", priority = -1 }
+rust_2018_compatibility = { level = "warn", priority = -1 }
+rust_2018_idioms = { level = "warn", priority = -1 }
+rust_2021_compatibility = { level = "warn", priority = -1 }
+rust_2024_compatibility = { level = "warn", priority = -1 }
 unknown_or_malformed_diagnostic_attributes = { level = "warn", priority = -1 }
+unused = { level = "warn", priority = -1 }
+warnings = { level = "warn", priority = -1 }
 
 # Enable all lint checks provided by rustc, that are normally Allowed:
 absolute_paths_not_starting_with_crate = { level = "warn", priority = -1 }
