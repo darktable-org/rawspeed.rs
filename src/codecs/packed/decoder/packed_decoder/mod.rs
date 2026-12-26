@@ -6,6 +6,7 @@ use rawspeed_bitstream_bitstreams::{
     bitstreams,
     bitstreams::{BitOrder, BitOrderTrait, BitStreamTraits},
 };
+use rawspeed_common_bitseq::bitseq::{BitSeq, BitSlice};
 use rawspeed_common_generic_num::generic_num::common::Bitwidth;
 use rawspeed_std_misc::coord_common::RowIndex;
 use rawspeed_std_ndslice::{
@@ -67,6 +68,8 @@ where
         for<'d> T: TryFrom<<BitStreamerBase<'d, BitOrder> as BitStream>::T>,
         for<'d> <T as TryFrom<<BitStreamerBase<'d, BitOrder> as BitStream>::T>>::Error:
             core::fmt::Debug,
+        BitSeq<<BitStreamerBase<'a, BitOrder> as BitStream>::T>:
+            BitSlice<Storage = <BitStreamerBase<'a, BitOrder> as BitStream>::T>,
     {
         let bytes = self.input.get_row(row).unwrap();
         let row = self.output.get_row_mut(row).unwrap();
@@ -97,6 +100,8 @@ where
         for<'d> T: TryFrom<<BitStreamerBase<'d, BitOrder> as BitStream>::T>,
         for<'d> <T as TryFrom<<BitStreamerBase<'d, BitOrder> as BitStream>::T>>::Error:
             core::fmt::Debug,
+        BitSeq<<BitStreamerBase<'a, BitOrder> as BitStream>::T>:
+            BitSlice<Storage = <BitStreamerBase<'a, BitOrder> as BitStream>::T>,
     {
         assert_eq!(self.input.num_rows(), self.output.num_rows());
         for row in 0..self.input.num_rows().get() {

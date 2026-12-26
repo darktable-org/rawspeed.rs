@@ -1,7 +1,9 @@
-use rawspeed_common_bitseq::bitseq::{BitLen, BitSeq};
+use rawspeed_common_bit_manip::bit_manip::ExtractLowBits;
+use rawspeed_common_bitseq::bitseq::{BitLen, BitSeq, BitSlice};
+use rawspeed_common_generic_num::generic_num::common::Bitwidth;
 
 use crate::bitstreamcache::{
-    BitStreamCache, BitStreamCacheBase, BitStreamCacheData, BitStreamFlowTrait,
+    BitStreamCache, BitStreamCacheBase, BitStreamFlowTrait,
 };
 
 #[derive(Debug, Copy, Clone)]
@@ -21,7 +23,15 @@ pub type BitStreamCacheHighInLowOut<T> =
 
 impl<T> BitStreamCache for BitStreamCacheHighInLowOut<T>
 where
-    T: BitStreamCacheData,
+    T: Clone
+        + Copy
+        + From<u8>
+        + Bitwidth
+        + core::ops::Shl<u32, Output = T>
+        + core::ops::BitOrAssign<T>
+        + core::ops::ShrAssign<u32>
+        + ExtractLowBits,
+    BitSeq<T>: BitSlice<Storage = T>,
 {
     type Storage = T;
 
@@ -73,7 +83,10 @@ where
     }
 }
 
-impl<T: BitStreamCacheData> Default for BitStreamCacheHighInLowOut<T> {
+impl<T> Default for BitStreamCacheHighInLowOut<T>
+where
+    Self: BitStreamCache,
+{
     #[inline]
     fn default() -> Self {
         Self::new()
