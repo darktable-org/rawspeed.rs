@@ -8,13 +8,18 @@ pub enum Endianness {
 #[inline]
 #[must_use]
 pub const fn get_host_endianness() -> Endianness {
-    #[cfg(target_endian = "little")]
-    {
-        Endianness::Little
-    }
-    #[cfg(target_endian = "big")]
-    {
-        Endianness::Big
+    cfg_select! {
+        target_endian = "little" => {
+            Endianness::Little
+        }
+        target_endian = "big" => {
+            Endianness::Big
+        }
+        _ => {
+            const {
+                unimplemented!()
+            }
+        }
     }
 }
 
