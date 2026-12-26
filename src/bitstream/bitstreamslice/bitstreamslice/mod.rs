@@ -28,17 +28,17 @@ impl core::ops::Deref for ByteIndex {
 #[derive(Debug, Clone, Copy)]
 #[non_exhaustive]
 #[must_use]
-pub struct MCUIndex<T>
+pub struct MCUIndex<BitOrder>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     index: usize,
-    _phantom: core::marker::PhantomData<T>,
+    _phantom: core::marker::PhantomData<BitOrder>,
 }
 
-impl<T> MCUIndex<T>
+impl<BitOrder> MCUIndex<BitOrder>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     #[inline]
     pub const fn new(index: usize) -> Self {
@@ -55,9 +55,9 @@ where
     }
 }
 
-impl<T> From<usize> for MCUIndex<T>
+impl<BitOrder> From<usize> for MCUIndex<BitOrder>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     #[inline]
     fn from(index: usize) -> Self {
@@ -70,15 +70,16 @@ where
 #[must_use]
 pub struct MCUIndexByteOverflow;
 
-impl<T> TryFrom<MCUIndex<T>> for ByteIndex
+impl<BitOrder> TryFrom<MCUIndex<BitOrder>> for ByteIndex
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     type Error = MCUIndexByteOverflow;
 
     #[inline]
-    fn try_from(value: MCUIndex<T>) -> Result<Self, Self::Error> {
-        let mcu_size = size_of::<<T as BitStreamTraits>::MCUByteArrayType>();
+    fn try_from(value: MCUIndex<BitOrder>) -> Result<Self, Self::Error> {
+        let mcu_size =
+            size_of::<<BitOrder as BitStreamTraits>::MCUByteArrayType>();
         value
             .val()
             .checked_mul(mcu_size)
@@ -90,19 +91,19 @@ where
 #[derive(Debug, Clone, Copy)]
 #[non_exhaustive]
 #[must_use]
-pub struct MCURange<T, R>
+pub struct MCURange<BitOrder, R>
 where
-    T: BitStreamSliceConstraints,
-    R: core::ops::RangeBounds<MCUIndex<T>>,
+    BitOrder: BitStreamSliceConstraints,
+    R: core::ops::RangeBounds<MCUIndex<BitOrder>>,
 {
     range: R,
-    _phantom: core::marker::PhantomData<T>,
+    _phantom: core::marker::PhantomData<BitOrder>,
 }
 
-impl<T, R> MCURange<T, R>
+impl<BitOrder, R> MCURange<BitOrder, R>
 where
-    T: BitStreamSliceConstraints,
-    R: core::ops::RangeBounds<MCUIndex<T>>,
+    BitOrder: BitStreamSliceConstraints,
+    R: core::ops::RangeBounds<MCUIndex<BitOrder>>,
 {
     #[inline]
     const fn new(range: R) -> Self {
@@ -113,10 +114,10 @@ where
     }
 }
 
-impl<T, R> From<R> for MCURange<T, R>
+impl<BitOrder, R> From<R> for MCURange<BitOrder, R>
 where
-    T: BitStreamSliceConstraints,
-    R: core::ops::RangeBounds<MCUIndex<T>>,
+    BitOrder: BitStreamSliceConstraints,
+    R: core::ops::RangeBounds<MCUIndex<BitOrder>>,
 {
     #[inline]
     fn from(value: R) -> Self {
@@ -124,30 +125,32 @@ where
     }
 }
 
-pub trait ConvertibleIntoByteRange<T>
+pub trait ConvertibleIntoByteRange<BitOrder>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     type Output;
 }
 
-impl<T> ConvertibleIntoByteRange<T> for core::range::Range<MCUIndex<T>>
+impl<BitOrder> ConvertibleIntoByteRange<BitOrder>
+    for core::range::Range<MCUIndex<BitOrder>>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     type Output = core::range::Range<usize>;
 }
 
-impl<T> TryFrom<MCURange<T, core::range::Range<MCUIndex<T>>>>
+impl<BitOrder>
+    TryFrom<MCURange<BitOrder, core::range::Range<MCUIndex<BitOrder>>>>
     for core::range::Range<usize>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     type Error = MCUIndexByteOverflow;
 
     #[inline]
     fn try_from(
-        range: MCURange<T, core::range::Range<MCUIndex<T>>>,
+        range: MCURange<BitOrder, core::range::Range<MCUIndex<BitOrder>>>,
     ) -> Result<Self, Self::Error> {
         let range = range.range;
         let start = *ByteIndex::try_from(range.start)?;
@@ -156,19 +159,21 @@ where
     }
 }
 
-impl<T> ConvertibleIntoByteRange<T> for core::range::RangeInclusive<MCUIndex<T>>
+impl<BitOrder> ConvertibleIntoByteRange<BitOrder>
+    for core::range::RangeInclusive<MCUIndex<BitOrder>>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     type Output = core::range::Range<usize>;
 }
 
-impl<T> TryFrom<MCURange<T, core::range::RangeInclusive<MCUIndex<T>>>>
+impl<BitOrder>
+    TryFrom<MCURange<BitOrder, core::range::RangeInclusive<MCUIndex<BitOrder>>>>
     for core::range::Range<usize>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
     core::range::Range<usize>: TryFrom<
-            MCURange<T, core::range::Range<MCUIndex<T>>>,
+            MCURange<BitOrder, core::range::Range<MCUIndex<BitOrder>>>,
             Error = MCUIndexByteOverflow,
         >,
 {
@@ -176,7 +181,10 @@ where
 
     #[inline]
     fn try_from(
-        range: MCURange<T, core::range::RangeInclusive<MCUIndex<T>>>,
+        range: MCURange<
+            BitOrder,
+            core::range::RangeInclusive<MCUIndex<BitOrder>>,
+        >,
     ) -> Result<Self, Self::Error> {
         let range = range.range;
         let start = range.start;
@@ -193,23 +201,25 @@ where
     }
 }
 
-impl<T> ConvertibleIntoByteRange<T> for core::range::RangeFrom<MCUIndex<T>>
+impl<BitOrder> ConvertibleIntoByteRange<BitOrder>
+    for core::range::RangeFrom<MCUIndex<BitOrder>>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     type Output = core::range::RangeFrom<usize>;
 }
 
-impl<T> TryFrom<MCURange<T, core::range::RangeFrom<MCUIndex<T>>>>
+impl<BitOrder>
+    TryFrom<MCURange<BitOrder, core::range::RangeFrom<MCUIndex<BitOrder>>>>
     for core::range::RangeFrom<usize>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     type Error = MCUIndexByteOverflow;
 
     #[inline]
     fn try_from(
-        range: MCURange<T, core::range::RangeFrom<MCUIndex<T>>>,
+        range: MCURange<BitOrder, core::range::RangeFrom<MCUIndex<BitOrder>>>,
     ) -> Result<Self, Self::Error> {
         let range = range.range;
         let start = *ByteIndex::try_from(range.start)?;
@@ -229,28 +239,28 @@ pub trait BitStreamSliceConstraints:
 {
 }
 
-impl<T> BitStreamSliceConstraints for T where
-    T: Clone + Copy + BitOrderTrait + BitStreamTraits
+impl<BitOrder> BitStreamSliceConstraints for BitOrder where
+    BitOrder: Clone + Copy + BitOrderTrait + BitStreamTraits
 {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 #[must_use]
-pub struct BitStreamSlice<'a, T>
+pub struct BitStreamSlice<'a, BitOrder>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     input: &'a [u8],
-    _phantom: core::marker::PhantomData<T>,
+    _phantom: core::marker::PhantomData<BitOrder>,
 }
 
-impl<'a, T> BitStreamSlice<'a, T>
+impl<'a, BitOrder> BitStreamSlice<'a, BitOrder>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     const MCU_SIZE: usize =
-        size_of::<<T as BitStreamTraits>::MCUByteArrayType>();
+        size_of::<<BitOrder as BitStreamTraits>::MCUByteArrayType>();
 
     #[inline]
     pub const fn new(input: &'a [u8]) -> Result<Self, BitStreamSliceError> {
@@ -283,10 +293,10 @@ where
     #[inline]
     pub fn get<R, I>(&self, index: R) -> Option<Self>
     where
-        R: core::ops::RangeBounds<MCUIndex<T>>
-            + ConvertibleIntoByteRange<T, Output = I>
-            + Into<MCURange<T, R>>,
-        MCURange<T, R>: TryInto<I>,
+        R: core::ops::RangeBounds<MCUIndex<BitOrder>>
+            + ConvertibleIntoByteRange<BitOrder, Output = I>
+            + Into<MCURange<BitOrder, R>>,
+        MCURange<BitOrder, R>: TryInto<I>,
         I: core::ops::RangeBounds<usize>
             + core::slice::SliceIndex<[u8], Output = [u8]>,
     {
@@ -297,9 +307,9 @@ where
     }
 }
 
-impl<'a, T> TryFrom<&'a [u8]> for BitStreamSlice<'a, T>
+impl<'a, BitOrder> TryFrom<&'a [u8]> for BitStreamSlice<'a, BitOrder>
 where
-    T: BitStreamSliceConstraints,
+    BitOrder: BitStreamSliceConstraints,
 {
     type Error = BitStreamSliceError;
 

@@ -33,11 +33,11 @@ impl<T, const N: usize> AsSlice for [T; N] {
 
 pub trait BitVacuumer {}
 
-pub trait BitVacuumerDefaultDrainImpl<T, CacheStorage> {
+pub trait BitVacuumerDefaultDrainImpl<BitOrder, CacheStorage> {
     fn drain_impl(&mut self) -> std::io::Result<()>;
 }
 
-pub trait BitVacuumerDrainImpl<T, CacheStorage> {
+pub trait BitVacuumerDrainImpl<BitOrder, CacheStorage> {
     fn drain_impl(&mut self) -> std::io::Result<()>;
 }
 
@@ -46,18 +46,18 @@ pub trait BitVacuumerUseDefaultDrainImpl {}
 #[derive(Debug)]
 #[non_exhaustive]
 #[must_use]
-pub struct BitVacuumerBase<'a, T, W>
+pub struct BitVacuumerBase<'a, BitOrder, W>
 where
-    T: BitOrderTrait + BitStreamTraits,
-    <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
-    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache:
+    BitOrder: BitOrderTrait + BitStreamTraits,
+    <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache:
         core::fmt::Debug + BitStreamCache,
     W: std::io::Write,
 {
     cache:
-        <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache,
+        <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache,
     writer: &'a mut W,
-    _phantom_data: core::marker::PhantomData<T>,
+    _phantom_data: core::marker::PhantomData<BitOrder>,
 }
 
 #[cfg(target_endian = "little")]
@@ -67,21 +67,21 @@ type NativeBitStreamCache<CacheStorage> =
 type NativeBitStreamCache<CacheStorage> =
     BitStreamCacheLowInHighOut<CacheStorage>;
 
-impl<T, W, CacheStorage> BitVacuumerDefaultDrainImpl<T, CacheStorage> for BitVacuumerBase<'_, T, W>
+impl<BitOrder, W, CacheStorage> BitVacuumerDefaultDrainImpl<BitOrder, CacheStorage> for BitVacuumerBase<'_, BitOrder, W>
 where
-    T: BitOrderTrait + BitStreamTraits,
-    <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    BitOrder: BitOrderTrait + BitStreamTraits,
+    <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
     W: std::io::Write,
-    T::MCUByteArrayType: ConcatBytesNe,
-    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + BitStreamCache,
-    <T::MCUByteArrayType as ConcatBytesNe>::Output: Bitwidth
-        + TryFrom<<<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>
+    BitOrder::MCUByteArrayType: ConcatBytesNe,
+    <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + BitStreamCache,
+    <BitOrder::MCUByteArrayType as ConcatBytesNe>::Output: Bitwidth
+        + TryFrom<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>
         + SwapBytes,
-    <<T::MCUByteArrayType as ConcatBytesNe>::Output as TryFrom<<<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>>::Error: core::fmt::Debug,
-    BitSeq<<<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>: BitSlice<Storage = <<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>,
-    <<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage: From<<<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>,
+    <<BitOrder::MCUByteArrayType as ConcatBytesNe>::Output as TryFrom<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>>::Error: core::fmt::Debug,
+    BitSeq<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>: BitSlice<Storage = <<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>,
+    <<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage: From<<<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>,
     BitSeq<CacheStorage>: BitSlice<Storage = CacheStorage>,
-    CacheStorage: Clone+Copy+PartialEq +Bitwidth+ From<<T::MCUByteArrayType as ConcatBytesNe>::Output>+ TryFrom<u64>
+    CacheStorage: Clone+Copy+PartialEq +Bitwidth+ From<<BitOrder::MCUByteArrayType as ConcatBytesNe>::Output>+ TryFrom<u64>
         + ToNeBytes + SwapBytes,
     <CacheStorage as ToNeBytes>::Output: AsSlice<EltType=u8>,
     NativeBitStreamCache<CacheStorage>: BitStreamCache<Storage = CacheStorage>,
@@ -96,7 +96,7 @@ where
         assert!(self.cache.fill_level() >= cache.size());
 
         let mcu_chunk_bitwidth =
-            <T::MCUByteArrayType as ConcatBytesNe>::Output::BITWIDTH;
+            <BitOrder::MCUByteArrayType as ConcatBytesNe>::Output::BITWIDTH;
 
         assert!(cache.size() >= mcu_chunk_bitwidth);
         assert!(cache.size().is_multiple_of(mcu_chunk_bitwidth));
@@ -105,13 +105,13 @@ where
 
         for _i in 0..num_chunks_needed {
             let chunk =
-                <<T::MCUByteArrayType as ConcatBytesNe>::Output>::try_from(
+                <<BitOrder::MCUByteArrayType as ConcatBytesNe>::Output>::try_from(
                     self.cache.peek(mcu_chunk_bitwidth).zext(),
                 )
                 .unwrap();
             self.cache.skip(mcu_chunk_bitwidth);
             let chunk = chunk
-                .get_byte_swapped(T::CHUNK_ENDIANNESS != get_host_endianness());
+                .get_byte_swapped(BitOrder::CHUNK_ENDIANNESS != get_host_endianness());
             cache.push(
                 BitSeq::new(BitLen::new(mcu_chunk_bitwidth), chunk.into())
                     .unwrap(),
@@ -122,40 +122,40 @@ where
     }
 }
 
-impl<'a, T, W, CacheStorage> BitVacuumerDrainImpl<T,CacheStorage> for BitVacuumerBase<'a, T, W>
+impl<'a, BitOrder, W, CacheStorage> BitVacuumerDrainImpl<BitOrder,CacheStorage> for BitVacuumerBase<'a, BitOrder, W>
 where
-    T: BitOrderTrait + BitStreamTraits + BitVacuumerUseDefaultDrainImpl,
-    <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    BitOrder: BitOrderTrait + BitStreamTraits + BitVacuumerUseDefaultDrainImpl,
+    <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
     W: std::io::Write,
-    T::MCUByteArrayType: ConcatBytesNe,
-    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + BitStreamCache,
-    <T::MCUByteArrayType as ConcatBytesNe>::Output: Bitwidth
-        + TryFrom<<<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>
+    BitOrder::MCUByteArrayType: ConcatBytesNe,
+    <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + BitStreamCache,
+    <BitOrder::MCUByteArrayType as ConcatBytesNe>::Output: Bitwidth
+        + TryFrom<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>
         + SwapBytes,
-    <<T::MCUByteArrayType as ConcatBytesNe>::Output as TryFrom<<<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>>::Error: core::fmt::Debug,
-    BitVacuumerBase<'a, T, W>:BitVacuumerDefaultDrainImpl<T,CacheStorage>,
+    <<BitOrder::MCUByteArrayType as ConcatBytesNe>::Output as TryFrom<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>>::Error: core::fmt::Debug,
+    BitVacuumerBase<'a, BitOrder, W>:BitVacuumerDefaultDrainImpl<BitOrder,CacheStorage>,
 {
     #[inline]
     fn drain_impl(&mut self) -> std::io::Result<()>
     where
     {
-        BitVacuumerDefaultDrainImpl::<T,CacheStorage>::drain_impl(self)
+        BitVacuumerDefaultDrainImpl::<BitOrder,CacheStorage>::drain_impl(self)
     }
 }
 
-impl<'a, T, W> BitVacuumerBase<'a, T, W>
+impl<'a, BitOrder, W> BitVacuumerBase<'a, BitOrder, W>
 where
-    T: BitOrderTrait + BitStreamTraits,
-    <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
-    Self: BitVacuumerDrainImpl<T,u32>+BitVacuumerDrainImpl<T,<<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>,
+    BitOrder: BitOrderTrait + BitStreamTraits,
+    <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    Self: BitVacuumerDrainImpl<BitOrder,u32>+BitVacuumerDrainImpl<BitOrder,<<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>,
     W: std::io::Write,
-    T::MCUByteArrayType: ConcatBytesNe,
-    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug +Default + BitStreamCache,
-    <T::MCUByteArrayType as ConcatBytesNe>::Output: Bitwidth
-        + TryFrom<<<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>
+    BitOrder::MCUByteArrayType: ConcatBytesNe,
+    <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug +Default + BitStreamCache,
+    <BitOrder::MCUByteArrayType as ConcatBytesNe>::Output: Bitwidth
+        + TryFrom<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>
         + SwapBytes,
-    u32: From<<T::MCUByteArrayType as ConcatBytesNe>::Output>,
-    BitSeq<<<<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>: From<BitSeq<u64>>,
+    u32: From<<BitOrder::MCUByteArrayType as ConcatBytesNe>::Output>,
+    BitSeq<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage>: From<BitSeq<u64>>,
 {
     #[inline]
     pub fn new(writer: &'a mut W) -> Self {
@@ -170,7 +170,7 @@ where
     fn flush_impl<MCUCacheStorage>(mut self) -> std::io::Result<()>
     where
         MCUCacheStorage: Bitwidth,
-        Self: BitVacuumerDrainImpl<T, u32> + BitVacuumerDrainImpl<T, MCUCacheStorage>,
+        Self: BitVacuumerDrainImpl<BitOrder, u32> + BitVacuumerDrainImpl<BitOrder, MCUCacheStorage>,
     {
         self.drain_priv::<u32>()?;
 
@@ -206,22 +206,22 @@ where
     #[inline]
     pub fn flush(self) -> std::io::Result<()>
     where
-        Self: BitVacuumerDrainImpl<T, <<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>,
+        Self: BitVacuumerDrainImpl<BitOrder, <<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>,
     {
-        self.flush_impl::<<<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>()
+        self.flush_impl::<<<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>()
     }
 
     #[inline]
     pub fn drain_priv<CacheStorage>(&mut self) -> std::io::Result<()>
     where
         CacheStorage: Bitwidth,
-        Self: BitVacuumerDrainImpl<T, CacheStorage>,
+        Self: BitVacuumerDrainImpl<BitOrder, CacheStorage>,
     {
         if self.cache.fill_level() < CacheStorage::BITWIDTH {
             return Ok(()); // NOTE: does not mean the cache is empty!
         }
 
-        BitVacuumerDrainImpl::<T,CacheStorage>::drain_impl(self)?;
+        BitVacuumerDrainImpl::<BitOrder,CacheStorage>::drain_impl(self)?;
         Ok(())
     }
 
@@ -239,12 +239,12 @@ where
     }
 }
 
-impl<T, W> Drop for BitVacuumerBase<'_, T, W>
+impl<BitOrder, W> Drop for BitVacuumerBase<'_, BitOrder, W>
 where
-    T: BitOrderTrait + BitStreamTraits,
+    BitOrder: BitOrderTrait + BitStreamTraits,
     W: std::io::Write,
-    <T as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
-    <<T as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache:
+    <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
+    <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache:
         core::fmt::Debug + BitStreamCache,
 {
     #[inline]

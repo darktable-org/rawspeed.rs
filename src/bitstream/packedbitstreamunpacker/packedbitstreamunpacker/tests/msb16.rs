@@ -7,21 +7,21 @@ use crate::packedbitstreamunpacker::{
     PackedBitstreamUnpackerWrongSizeError,
 };
 
-type T = BitOrderMSB16;
+type BitOrder = BitOrderMSB16;
 
 #[test]
 fn sufficient_for_1_packed_mcu_test() {
     let input: [_; 6] = core::array::from_fn(|_| 0);
-    let s = BitStreamSlice::<T>::new(&input).unwrap();
-    let s = PackedBitstreamSlice::<T, 3>::new(s).unwrap();
+    let s = BitStreamSlice::<BitOrder>::new(&input).unwrap();
+    let s = PackedBitstreamSlice::<BitOrder, 3>::new(s).unwrap();
     let _ = PackedBitstreamUnpacker::new(s).unwrap();
 }
 
 #[test]
 fn sufficient_for_2_packed_mcu_test() {
     let input: [_; 12] = core::array::from_fn(|_| 0);
-    let s = BitStreamSlice::<T>::new(&input).unwrap();
-    let s = PackedBitstreamSlice::<T, 3>::new(s).unwrap();
+    let s = BitStreamSlice::<BitOrder>::new(&input).unwrap();
+    let s = PackedBitstreamSlice::<BitOrder, 3>::new(s).unwrap();
     assert_eq!(
         PackedBitstreamUnpacker::new(s).err(),
         Some(PackedBitstreamUnpackerError::WrongSize(

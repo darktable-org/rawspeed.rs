@@ -4,10 +4,10 @@ use crate::derive_mcu_bytesize::derive_mcu_bytesize;
 
 #[test]
 fn mcu_size_test() {
-    type T = BitOrderMSB;
-    let mcu_size = derive_mcu_bytesize::<T>();
+    type BitOrder = BitOrderMSB;
+    let mcu_size = derive_mcu_bytesize::<BitOrder>();
     assert_eq!(
         mcu_size,
-        size_of::<<T as BitStreamTraits>::MCUByteArrayType>()
+        size_of::<<BitOrder as BitStreamTraits>::MCUByteArrayType>()
     );
 }

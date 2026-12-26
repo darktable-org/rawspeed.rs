@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn index_test() {
     let index = core::range::RangeInclusive::from(
-        MCUIndex::<T>::new(1)..=MCUIndex::<T>::new(2),
+        MCUIndex::<BitOrder>::new(1)..=MCUIndex::<BitOrder>::new(2),
     );
     let index_usize = MCURange::from(index).try_into();
     assert_eq!(index_usize, Ok(core::range::Range::from(2..6)));
@@ -12,8 +12,8 @@ fn index_test() {
 #[test]
 fn index_almost_ov_begin_test() {
     let index = core::range::RangeInclusive::from(
-        MCUIndex::<T>::new(usize::MAX / 2)
-            ..=MCUIndex::<T>::new((usize::MAX / 2) - 1),
+        MCUIndex::<BitOrder>::new(usize::MAX / 2)
+            ..=MCUIndex::<BitOrder>::new((usize::MAX / 2) - 1),
     );
     let index_usize = MCURange::from(index).try_into();
     assert_eq!(
@@ -25,8 +25,8 @@ fn index_almost_ov_begin_test() {
 #[test]
 fn index_ov_begin_test() {
     let index = core::range::RangeInclusive::from(
-        MCUIndex::<T>::new(1 + (usize::MAX / 2))
-            ..=MCUIndex::<T>::new((usize::MAX / 2) - 1),
+        MCUIndex::<BitOrder>::new(1 + (usize::MAX / 2))
+            ..=MCUIndex::<BitOrder>::new((usize::MAX / 2) - 1),
     );
     let index_usize: Result<core::range::Range<_>, MCUIndexByteOverflow> =
         MCURange::from(index).try_into();
@@ -36,7 +36,8 @@ fn index_ov_begin_test() {
 #[test]
 fn index_almost_ov_end_test() {
     let index = core::range::RangeInclusive::from(
-        MCUIndex::<T>::new(1)..=MCUIndex::<T>::new((usize::MAX / 2) - 1),
+        MCUIndex::<BitOrder>::new(1)
+            ..=MCUIndex::<BitOrder>::new((usize::MAX / 2) - 1),
     );
     let index_usize = MCURange::from(index).try_into();
     assert_eq!(
@@ -48,7 +49,7 @@ fn index_almost_ov_end_test() {
 #[test]
 fn index_ov_end_in_inc_test() {
     let index = core::range::RangeInclusive::from(
-        MCUIndex::<T>::new(1)..=MCUIndex::<T>::new(usize::MAX),
+        MCUIndex::<BitOrder>::new(1)..=MCUIndex::<BitOrder>::new(usize::MAX),
     );
     let index_usize: Result<core::range::Range<_>, MCUIndexByteOverflow> =
         MCURange::from(index).try_into();
@@ -58,7 +59,8 @@ fn index_ov_end_in_inc_test() {
 #[test]
 fn index_ov_end_in_scale_test() {
     let index = core::range::RangeInclusive::from(
-        MCUIndex::<T>::new(1)..=MCUIndex::<T>::new(usize::MAX / 2),
+        MCUIndex::<BitOrder>::new(1)
+            ..=MCUIndex::<BitOrder>::new(usize::MAX / 2),
     );
     let index_usize: Result<core::range::Range<_>, MCUIndexByteOverflow> =
         MCURange::from(index).try_into();
@@ -70,9 +72,9 @@ macro_rules! test {
             $(
                 let input: [u8; _] = $range;
                 let expected_output: [u8; _] = $res;
-                let slice = BitStreamSlice::<T>::new(&input).unwrap();
-                let expected_subslice = BitStreamSlice::<T>::new(&expected_output).unwrap();
-                let index = core::range::RangeInclusive::from(MCUIndex::<T>::new($lb)..=MCUIndex::<T>::new($ub-1));
+                let slice = BitStreamSlice::<BitOrder>::new(&input).unwrap();
+                let expected_subslice = BitStreamSlice::<BitOrder>::new(&expected_output).unwrap();
+                let index = core::range::RangeInclusive::from(MCUIndex::<BitOrder>::new($lb)..=MCUIndex::<BitOrder>::new($ub-1));
                 let new_slice = slice.get(index);
                 assert_eq!(new_slice, Some(expected_subslice));
             )+

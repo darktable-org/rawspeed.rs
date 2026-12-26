@@ -8,12 +8,12 @@ impl<ByteArray> BitStreamerTraits<ByteArray> for BitOrderLSB {
     type ByteArray = ByteArray;
 }
 
-type T = BitOrderLSB;
+type BitOrder = BitOrderLSB;
 
-impl BitStreamerUseDefaultCacheFillImpl for T {}
+impl BitStreamerUseDefaultCacheFillImpl for BitOrder {}
 
 #[cfg_attr(not(test), expect(dead_code))]
-pub type BitStreamerLSB<'a> = BitStreamerBase<'a, T>;
+pub type BitStreamerLSB<'a> = BitStreamerBase<'a, BitOrder>;
 
 #[cfg(test)]
 mod tests;

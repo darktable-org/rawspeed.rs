@@ -31,10 +31,10 @@ where
     type ByteArray = <ByteArray as DoubleLengthByteArray>::ByteArray;
 }
 
-type T = BitOrderJPEG;
+type BitOrder = BitOrderJPEG;
 
-impl<R, ByteArray> BitStreamerCacheFillImpl<T, ByteArray>
-    for BitStreamerBase<'_, T, ByteArray, R>
+impl<R, ByteArray> BitStreamerCacheFillImpl<BitOrder, ByteArray>
+    for BitStreamerBase<'_, BitOrder, ByteArray, R>
 where
     R: BitStreamByteSequenceRead,
     for<'a> ByteArray: Default
@@ -45,14 +45,14 @@ where
     <ByteArray as ConcatBytesNe>::Output: SwapBytes,
     u64: From<<ByteArray as ConcatBytesNe>::Output>,
     for<'a> <ByteArray as TryFrom<&'a [u8]>>::Error: core::fmt::Debug,
-    <T as BitStreamerTraits<ByteArray>>::ByteArray: core::ops::Index<usize, Output = u8>
+    <BitOrder as BitStreamerTraits<ByteArray>>::ByteArray: core::ops::Index<usize, Output = u8>
         + core::ops::Index<core::range::Range<usize>, Output = [u8]>
         + core::ops::Index<core::range::RangeFull, Output = [u8]>,
 {
     #[inline]
     fn fill_cache_impl(
         &mut self,
-        input: <T as BitStreamerTraits<ByteArray>>::ByteArray,
+        input: <BitOrder as BitStreamerTraits<ByteArray>>::ByteArray,
     ) -> usize {
         let n = ByteArray::default()[..].len();
         assert!(input[..].len().is_multiple_of(2));
@@ -61,7 +61,7 @@ where
         if chunk[..].iter().all(|byte| *byte != 0xFF_u8) {
             let chunk = chunk.concat_bytes_ne();
             let chunk = chunk.get_byte_swapped(
-                <T as BitStreamTraits>::CHUNK_ENDIANNESS
+                <BitOrder as BitStreamTraits>::CHUNK_ENDIANNESS
                     != get_host_endianness(),
             );
             let bits_per_chunk = 8 * size_of_val(&chunk);
@@ -110,7 +110,7 @@ where
 }
 
 #[cfg_attr(not(test), expect(dead_code))]
-pub type BitStreamerJPEG<'a> = BitStreamerBase<'a, T>;
+pub type BitStreamerJPEG<'a> = BitStreamerBase<'a, BitOrder>;
 
 #[cfg(test)]
 mod tests;
