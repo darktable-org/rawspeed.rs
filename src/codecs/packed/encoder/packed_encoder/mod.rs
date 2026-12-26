@@ -2,7 +2,7 @@ use rawspeed_bitstream_bitstream_encoder::bitvacuumer::{
     AsSlice, BitVacuumerBase, BitVacuumerDrainImpl,
 };
 use rawspeed_bitstream_bitstreamcache::bitstreamcache::{
-    BitStreamCache, BitStreamCacheData, BitStreamFlowTrait,
+    BitStreamCache, BitStreamFlowTrait,
 };
 use rawspeed_bitstream_bitstreams::{
     bitstreams,
@@ -248,14 +248,15 @@ where
         <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
         u32: From<<BitOrder::MCUByteArrayType as ConcatBytesNe>::Output>,
         for<'c, 'd> BitVacuumerBase<'d, BitOrder, ByteCountingWriter<'c, W>>:
-            BitVacuumerDrainImpl<BitOrder>,
+            BitVacuumerDrainImpl<BitOrder, u32>
+            + BitVacuumerDrainImpl<BitOrder,<BitOrder::MCUByteArrayType as ConcatBytesNe>::Output>,
         BitSeq<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<
                 u64,
             >>::Cache as BitStreamCache>::Storage>: From<BitSeq<u64>>,
         u64: From<T>,
         <BitOrder as BitStreamTraits>::MCUByteArrayType: ConcatBytesNe,
-        <<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output: BitStreamCacheData
-            + ToNeBytes<Output = <BitOrder as BitStreamTraits>::MCUByteArrayType>
+        <<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output:
+             ToNeBytes<Output = <BitOrder as BitStreamTraits>::MCUByteArrayType>
             + TryFrom<u64>
             + ToNeBytes + SwapBytes,
         <<<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output as ToNeBytes>::Output: AsSlice<EltType = u8>,
@@ -287,14 +288,14 @@ where
         <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,
         u32: From<<BitOrder::MCUByteArrayType as ConcatBytesNe>::Output>,
         for<'c, 'd> BitVacuumerBase<'d, BitOrder, ByteCountingWriter<'c, W>>:
-            BitVacuumerDrainImpl<BitOrder>,
+            BitVacuumerDrainImpl<BitOrder,u32>
+            + BitVacuumerDrainImpl<BitOrder,<BitOrder::MCUByteArrayType as ConcatBytesNe>::Output>,
         BitSeq<<<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<
                 u64,
             >>::Cache as BitStreamCache>::Storage>: From<BitSeq<u64>>,
         u64: From<T>,
         <BitOrder as BitStreamTraits>::MCUByteArrayType: ConcatBytesNe,
-        <<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output: BitStreamCacheData
-            + ToNeBytes<Output = <BitOrder as BitStreamTraits>::MCUByteArrayType>
+        <<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output:  ToNeBytes<Output = <BitOrder as BitStreamTraits>::MCUByteArrayType>
             + TryFrom<u64>
             + ToNeBytes + SwapBytes,
         <<<BitOrder as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output as ToNeBytes>::Output: AsSlice<EltType = u8>,

@@ -5,27 +5,6 @@ pub enum BitStreamFlow {
     HighInLowOut,
 }
 
-pub trait BitStreamCacheData:
-    Sized
-    + Copy
-    + core::fmt::Debug
-    + Bitwidth
-    + Integer
-    + From<u8>
-    + core::ops::Shl<u32, Output = Self>
-    + core::ops::Shr<u32, Output = Self>
-    + core::ops::ShlAssign<u32>
-    + core::ops::ShrAssign<u32>
-    + core::ops::BitOrAssign<Self>
-    + BitSeqConstraints
-{
-}
-
-impl BitStreamCacheData for u8 {}
-impl BitStreamCacheData for u16 {}
-impl BitStreamCacheData for u32 {}
-impl BitStreamCacheData for u64 {}
-
 pub trait BitStreamFlowTrait<T> {
     type Cache;
 }
@@ -60,10 +39,10 @@ pub struct BitStreamCacheBase<F, T> {
 
 impl<F, T> BitStreamCacheBase<F, T>
 where
-    T: BitStreamCacheData,
+    T: Bitwidth,
 {
     // Width of cache, in bits
-    pub const SIZE: u32 = T::BITWIDTH;
+    pub const SIZE: u32 = <T as Bitwidth>::BITWIDTH;
 }
 
 mod high_in_low_out;
@@ -75,5 +54,5 @@ pub use high_in_low_out::{
 pub use low_in_high_out::{
     BitStreamCacheLowInHighOut, BitStreamFlowLowInHighOut,
 };
-use rawspeed_common_bitseq::bitseq::{BitSeq, BitSeqConstraints};
-use rawspeed_common_generic_num::generic_num::common::{Bitwidth, Integer};
+use rawspeed_common_bitseq::bitseq::BitSeq;
+use rawspeed_common_generic_num::generic_num::common::Bitwidth;

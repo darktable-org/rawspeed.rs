@@ -9,6 +9,7 @@ use rawspeed_bitstream_bitstreamslice::bitstreamslice::BitStreamSlice;
 use rawspeed_bitstream_packedbitstreamslice::packedbitstreamslice::{
     BitPackingLayout, PackedBitstreamSlice,
 };
+use rawspeed_common_bitseq::bitseq::{BitSeq, BitSlice};
 
 #[derive(Debug)]
 #[non_exhaustive]
@@ -54,6 +55,7 @@ where
         BitStreamerBase<'a, BitOrder>: From<BitStreamSlice<'a, BitOrder>> + BitStream,
         BitOrder: BitStreamerTraits<[u8; 4]>,
         <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + Copy,
+        BitSeq<<BitStreamerBase<'a, BitOrder> as BitStream>::T>: BitSlice<Storage = <BitStreamerBase<'a, BitOrder> as BitStream>::T>,
         u16: TryFrom<<BitStreamerBase<'a, BitOrder> as BitStream>::T>,
         <u16 as TryFrom<<BitStreamerBase<'a, BitOrder> as BitStream>::T>>::Error: core::fmt::Debug,
 {

@@ -8,7 +8,7 @@ use rawspeed_bitstream_bitstreams::bitstreams::{
 use rawspeed_bitstream_bitstreamslice::bitstreamslice::{
     BitStreamSlice, BitStreamSliceConstraints,
 };
-use rawspeed_common_bitseq::bitseq::BitSeq;
+use rawspeed_common_bitseq::bitseq::{BitSeq, BitSlice};
 
 fn round_down_to_multiple_of(val: usize, mult: usize) -> usize {
     assert_ne!(mult, 0);
@@ -40,7 +40,7 @@ where
     BitOrder: BitStreamerTraits<[u8; 4]>,
     <<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache: core::fmt::Debug + Copy,
     for<'d> BitSeq<u64>:
-        From<BitSeq<<BitStreamerBase<'d, BitOrder> as BitStream>::T>>,
+        From<BitSeq<<BitStreamerBase<'d, BitOrder> as BitStream>::T>> + BitSlice,
 {
     let input: [u8; 255] =
         core::array::from_fn(|i| u8::try_from(1 + i).unwrap());

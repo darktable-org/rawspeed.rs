@@ -1,7 +1,9 @@
-use crate::bitseq::{BitLen, BitSeq};
+use crate::bitseq::{BitLen, BitSeq, BitSlice as _};
 
 #[test]
-#[should_panic(expected = "assertion failed: *new_len <= T::BITWIDTH")]
+#[should_panic(
+    expected = "assertion failed: *new_len <= <Self::Storage as Bitwidth>::BITWIDTH"
+)]
 fn len_cap() {
     let b = BitLen::new(9);
     let _ = BitSeq::<u8>::new(b, 0);

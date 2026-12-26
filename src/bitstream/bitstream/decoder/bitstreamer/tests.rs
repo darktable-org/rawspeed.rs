@@ -2,11 +2,7 @@
 macro_rules! test_bitstreamer_rewind {
     ($BitOrder:ty, $BitStreamer:ident) => {
         #[test]
-        fn rewind() -> Result<(), Box<dyn core::error::Error>>
-        where
-            $BitOrder: BitStreamTraits,
-            for<'a> $BitStreamer<'a>: $crate::bitstreamer::BitStream,
-        {
+        fn rewind() -> Result<(), Box<dyn core::error::Error>> {
             const MAX_BITS_PER_OP: u32 = 32;
             const INPUT_LEN: usize = 32;
             assert!(8 * INPUT_LEN >= usize::try_from(2 * u64::BITS).unwrap());

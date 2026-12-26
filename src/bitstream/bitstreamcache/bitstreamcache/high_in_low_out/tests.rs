@@ -1,5 +1,3 @@
-use rawspeed_common_generic_num::generic_num::common::Bitwidth as _;
-
 use super::*;
 
 #[test]
@@ -215,7 +213,9 @@ fn bitstreamcache_peek_overflow_after_refill_test() {
 
 fn bitstreamcache_test<Storage>()
 where
-    Storage: BitStreamCacheData,
+    BitStreamCacheHighInLowOut<Storage>: BitStreamCache<Storage = Storage>,
+    BitSeq<Storage>: BitSlice<Storage = Storage>,
+    Storage: From<u8>,
     u8: TryFrom<Storage>,
     <u8 as TryFrom<Storage>>::Error: core::fmt::Debug,
 {

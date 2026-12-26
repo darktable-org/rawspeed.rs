@@ -1,16 +1,14 @@
-use rawspeed_bitstream_bitstreamcache::bitstreamcache::{
-    BitStreamCache as _, BitStreamCacheData,
-};
-use rawspeed_bitstream_bitstreams::bitstreams::{
-    BitOrderJPEG, BitOrderTrait, BitStreamTraits,
-};
-use rawspeed_common_generic_num::generic_num::bit_transmutation::{
-    ConcatBytesNe, ToNeBytes,
-};
-
 use crate::bitvacuumer::{
     AsSlice, BitVacuumer, BitVacuumerBase, BitVacuumerDefaultDrainImpl,
     BitVacuumerDrainImpl, Bitwidth, SwapBytes, get_host_endianness,
+};
+use rawspeed_bitstream_bitstreamcache::bitstreamcache::BitStreamCache as _;
+use rawspeed_bitstream_bitstreams::bitstreams::{
+    BitOrderJPEG, BitOrderTrait, BitStreamTraits,
+};
+use rawspeed_common_bitseq::bitseq::BitSlice as _;
+use rawspeed_common_generic_num::generic_num::bit_transmutation::{
+    ConcatBytesNe, ToNeBytes,
 };
 
 type T = BitOrderJPEG;
@@ -19,7 +17,8 @@ pub type BitVacuumerJPEG<'a, W> = BitVacuumerBase<'a, T, W>;
 
 impl<W> BitVacuumer for BitVacuumerJPEG<'_, W> where W: std::io::Write {}
 
-impl<W> BitVacuumerDrainImpl<T> for BitVacuumerBase<'_, T, W>
+impl<W, CacheStorage> BitVacuumerDrainImpl<T, CacheStorage>
+    for BitVacuumerBase<'_, T, W>
 where
     T: BitOrderTrait + BitStreamTraits,
     W: std::io::Write,
@@ -32,17 +31,21 @@ where
         + core::ops::BitOrAssign,
     <<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output:
         Bitwidth + SwapBytes + TryFrom<u64>,
+    CacheStorage: Clone
+        + Copy
+        + Bitwidth
+        + From<
+            <<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output,
+        > + TryFrom<u64>
+        + ToNeBytes
+        + SwapBytes,
+    <CacheStorage as ToNeBytes>::Output: AsSlice<EltType = u8>,
+    <CacheStorage as TryFrom<u64>>::Error: core::fmt::Debug,
+    Self: BitVacuumerDefaultDrainImpl<T, CacheStorage>,
 {
     #[inline]
-    fn drain_impl<CacheStorage>(&mut self) -> std::io::Result<()>
-    where
-        CacheStorage: BitStreamCacheData
-            + From<<<T as BitStreamTraits>::MCUByteArrayType as ConcatBytesNe>::Output>
-            + TryFrom<u64>
-            + ToNeBytes + SwapBytes,
-        <CacheStorage as ToNeBytes>::Output: AsSlice<EltType=u8>,
-        <CacheStorage as TryFrom<u64>>::Error: core::fmt::Debug
-{
+    fn drain_impl(&mut self) -> std::io::Result<()>
+where {
         assert!(self.cache.fill_level() >= CacheStorage::BITWIDTH);
 
         let chunk = CacheStorage::try_from(
@@ -56,7 +59,7 @@ where
             .iter()
             .all(|byte| *byte != 0xFF_u8)
         {
-            return BitVacuumerDefaultDrainImpl::<T>::drain_impl::<CacheStorage>(
+            return BitVacuumerDefaultDrainImpl::<T, CacheStorage>::drain_impl(
                 self,
             );
         }

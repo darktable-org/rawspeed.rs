@@ -8,7 +8,7 @@ fn extract_high_bits_zero_out_test() {
                     for input in <$t>::MIN..<$t>::MAX {
                         const NUM_BITS: u32 = 0;
                         const ALLZEROS: $t = 0;
-                        assert_eq!(ALLZEROS, extract_high_bits(input, NUM_BITS));
+                        assert_eq!(ALLZEROS, input.extract_high_bits( NUM_BITS));
                     }
                 )+
             };
@@ -27,7 +27,7 @@ fn extract_high_bits_allzero_input_test() {
                 $(
                     for num_bits in 0_u32..<$t>::BITWIDTH {
                         const ALLZEROS: $t = 0;
-                        assert_eq!(ALLZEROS, extract_high_bits(ALLZEROS, num_bits));
+                        assert_eq!(ALLZEROS, ALLZEROS.extract_high_bits( num_bits));
                     }
                 )+
             };
@@ -46,7 +46,7 @@ fn extract_high_bits_passthrough_test() {
                 $(
                     for input in <$t>::MIN..<$t>::MAX {
                         const NUM_BITS: u32 = <$t>::BITWIDTH;
-                        assert_eq!(input, extract_high_bits(input, NUM_BITS));
+                        assert_eq!(input, input.extract_high_bits( NUM_BITS));
                     }
                 )+
             };
@@ -65,7 +65,7 @@ fn extract_high_bits_allones_input_test() {
                 $(
                     for num_bits in 0_u32..<$t>::BITWIDTH {
                         const ALLONES: $t = <$t>::MAX;
-                        let res = extract_high_bits(ALLONES, num_bits);
+                        let res = ALLONES.extract_high_bits( num_bits);
                         assert_eq!((res.trailing_ones() ), num_bits);
                         assert_eq!(
                             (res.leading_zeros() ),
@@ -92,7 +92,7 @@ fn extract_high_bits_input_exhaustive_test() {
                         let mut input_reconstructed: $t = 0;
                         for _ in 0..<$t>::BITWIDTH {
                             input_reconstructed <<= 1;
-                            input_reconstructed |= extract_high_bits(bits, 1);
+                            input_reconstructed |= bits.extract_high_bits( 1);
                             bits <<= 1;
                         }
                         assert_eq!(input_reconstructed, input);
@@ -140,14 +140,14 @@ fn extract_high_bits_test() {
         },
     ];
     for p in pats {
-        assert_eq!(p.output, extract_high_bits(p.input, p.num_bits));
+        assert_eq!(p.output, p.input.extract_high_bits(p.num_bits));
     }
 }
 
 #[test]
-#[should_panic(expected = "num_bits <= T::BITWIDTH")]
+#[should_panic(expected = "num_bits <= <T as Bitwidth>::BITWIDTH")]
 fn extract_high_bits_too_many_bits_test() {
-    extract_high_bits(0_u8, 9);
+    let _ = 0_u8.extract_high_bits(9);
 }
 
 //--------------------------------------------------------------------------
@@ -160,7 +160,7 @@ fn extract_low_bits_zero_out_test() {
                     for input in <$t>::MIN..<$t>::MAX {
                         const NUM_BITS: u32 = 0;
                         const ALLZEROS: $t = 0;
-                        assert_eq!(ALLZEROS, extract_low_bits(input, NUM_BITS));
+                        assert_eq!(ALLZEROS, input.extract_low_bits( NUM_BITS));
                     }
                 )+
             };
@@ -179,7 +179,7 @@ fn extract_low_bits_allzero_input_test() {
                 $(
                     for num_bits in 0_u32..<$t>::BITWIDTH {
                         const ALLZEROS: $t = 0;
-                        assert_eq!(ALLZEROS, extract_low_bits(ALLZEROS, num_bits));
+                        assert_eq!(ALLZEROS, ALLZEROS.extract_low_bits( num_bits));
                     }
                 )+
             };
@@ -198,7 +198,7 @@ fn extract_low_bits_passthrough_test() {
                 $(
                     for input in <$t>::MIN..<$t>::MAX {
                         const NUM_BITS: u32 = <$t>::BITWIDTH;
-                        assert_eq!(input, extract_low_bits(input, NUM_BITS));
+                        assert_eq!(input, input.extract_low_bits( NUM_BITS));
                     }
                 )+
             };
@@ -217,7 +217,7 @@ fn extract_low_bits_allones_input_test() {
                 $(
                     for num_bits in 0_u32..<$t>::BITWIDTH {
                         const ALLONES: $t = <$t>::MAX;
-                        let res = extract_low_bits(ALLONES, num_bits);
+                        let res = ALLONES.extract_low_bits( num_bits);
                         assert_eq!((res.trailing_ones() ), num_bits);
                         assert_eq!(
                             (res.leading_zeros() ),
@@ -244,7 +244,7 @@ fn extract_low_bits_input_exhaustive_test() {
                         let mut input_reconstructed: $t = 0;
                         for i in 0..<$t>::BITWIDTH {
                             input_reconstructed |= (
-                                extract_low_bits(bits, 1) << i
+                                bits.extract_low_bits( 1) << i
                             );
                             bits >>= 1;
                         }
@@ -293,14 +293,14 @@ fn extract_low_bits_test() {
         },
     ];
     for p in pats {
-        assert_eq!(p.output, extract_low_bits(p.input, p.num_bits));
+        assert_eq!(p.output, p.input.extract_low_bits(p.num_bits));
     }
 }
 
 #[test]
-#[should_panic(expected = "num_bits <= T::BITWIDTH")]
+#[should_panic(expected = "num_bits <= <T as Bitwidth>::BITWIDTH")]
 fn extract_low_bits_too_many_bits_test() {
-    extract_low_bits(0_u8, 9);
+    let _ = 0_u8.extract_low_bits(9);
 }
 
 //--------------------------------------------------------------------------

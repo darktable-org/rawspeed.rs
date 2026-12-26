@@ -10,7 +10,7 @@ use rawspeed_bitstream_bitstreams::bitstreams::{
     BitOrderLSB, BitOrderMSB, BitOrderMSB16, BitOrderMSB32, BitOrderTrait,
     BitStreamTraits, MaximalPackedElementCount,
 };
-use rawspeed_common_bitseq::bitseq::BitSeq;
+use rawspeed_common_bitseq::bitseq::{BitSeq, BitSlice};
 
 trait BitOrderName {
     #[must_use]
@@ -94,7 +94,7 @@ where
     for<'a> <BitStreamerBase<'a, BitOrder> as TryFrom<&'a [u8]>>::Error:
         core::fmt::Debug,
     BitOrder: BitStreamerTraits<[u8; 4]>,
-    for<'d> BitSeq<u64>:
+    for<'d> BitSeq<u64>: BitSlice+
         From<BitSeq<<BitStreamerBase<'d, BitOrder> as BitStream>::T>>,
 {
     let mut bs = BitStreamerBase::<BitOrder>::try_from(input).unwrap();

@@ -1,5 +1,6 @@
 use super::*;
 use crate::bitstreamer::BitStream as _;
+use rawspeed_common_bitseq::bitseq::BitSlice as _;
 
 #[test]
 fn byte_enumeration_test() -> Result<(), Box<dyn core::error::Error>> {
