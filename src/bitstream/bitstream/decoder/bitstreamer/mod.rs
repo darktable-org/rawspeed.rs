@@ -254,7 +254,6 @@ where
 
 pub trait BitStream
 where
-    // Self::T: BitSeqConstraints,
     Self::T: core::fmt::Debug,
 {
     type T;
@@ -281,7 +280,6 @@ where
         + TryFrom<&'a [u8]>,
     for<'a> <<BitOrder as BitStreamerTraits<ByteArray>>::ByteArray as TryFrom<&'a [u8]>>::Error: core::fmt::Debug,
     Self: BitStreamerCacheFillImpl<BitOrder, ByteArray>,
-    // <<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage: BitSeqConstraints,
     <<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage: core::fmt::Debug,
 {
     type T = <<<BitOrder as BitStreamTraits>::StreamFlow as BitStreamFlowTrait<u64>>::Cache as BitStreamCache>::Storage;
