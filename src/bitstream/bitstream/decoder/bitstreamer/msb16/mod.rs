@@ -13,7 +13,7 @@ type BitOrder = BitOrderMSB16;
 impl BitStreamerUseDefaultCacheFillImpl for BitOrder {}
 
 #[cfg_attr(not(test), expect(dead_code))]
-pub type BitStreamerMSB16<'a> = BitStreamerBase<'a, BitOrder>;
+pub(super) type BitStreamerMSB16<'a> = BitStreamerBase<'a, BitOrder>;
 
 #[cfg(test)]
 mod tests;

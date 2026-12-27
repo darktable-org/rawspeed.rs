@@ -1,11 +1,11 @@
 use super::*;
 
 #[derive(Debug, Copy, Clone, PartialEq)]
-pub enum EndiannessDetectionError {
+pub(super) enum EndiannessDetectionError {
     Unknown,
 }
 
-pub fn get_host_endianness_runtime()
+pub(super) fn get_host_endianness_runtime()
 -> Result<Endianness, EndiannessDetectionError> {
     match 1_u16.to_ne_bytes() {
         [1, 0] => Ok(Endianness::Little),

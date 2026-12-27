@@ -2,7 +2,7 @@ use super::{Int, xmlparser};
 
 impl_attr_matcher!(
     #[derive(Debug, Clone, Copy, PartialEq)]
-    struct DecoderVersion {
+    pub struct DecoderVersion {
         decoder_version: Int,
     }
 );

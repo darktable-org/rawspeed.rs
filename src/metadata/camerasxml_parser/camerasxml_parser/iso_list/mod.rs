@@ -27,7 +27,7 @@ impl<'a, 'b> xmlparser::Parse<'a, 'b> for IsoValues {
 impl_attr_matcher!(
     #[derive(Debug, Clone, PartialEq)]
 
-    struct IsoList {
+    pub struct IsoList {
         iso_list: IsoValues,
     }
 );

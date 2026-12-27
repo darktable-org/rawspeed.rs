@@ -37,7 +37,7 @@ impl<'a, 'b> xmlparser::Parse<'a, 'b> for IndividualCameras<'a> {
 
 impl_elt_with_body_matcher!(
     #[derive(Debug, Clone, PartialEq)]
-    struct Cameras<'a> {
+    pub struct Cameras<'a> {
         cameras: IndividualCameras<'a>,
     }
 );

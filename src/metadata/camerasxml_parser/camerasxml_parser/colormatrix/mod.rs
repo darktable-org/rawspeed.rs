@@ -3,10 +3,10 @@ use rawspeed_std_ndslice::array2dref::Array2DRef;
 
 use super::xmlparser;
 
-pub const COLUMN_COUNT: core::num::NonZero<usize> =
+pub(super) const COLUMN_COUNT: core::num::NonZero<usize> =
     core::num::NonZero::new(3).unwrap();
 
-pub type T = i16;
+pub(super) type T = i16;
 
 mod repr {
     use super::{
@@ -17,7 +17,7 @@ mod repr {
     #[derive(Debug, Clone, PartialEq)]
     #[non_exhaustive]
     #[must_use]
-    pub struct ColorMatrixRows {
+    pub(super) struct ColorMatrixRows {
         pub elts: Vec<colormatrixrow::PlaneValues>,
     }
 
@@ -52,7 +52,7 @@ mod repr {
 
     impl_elt_with_body_matcher!(
         #[derive(Debug, Clone, PartialEq)]
-        struct ColorMatrix {
+        pub(super) struct ColorMatrix {
             planes: planes::Planes,
             rows: ColorMatrixRows,
         }

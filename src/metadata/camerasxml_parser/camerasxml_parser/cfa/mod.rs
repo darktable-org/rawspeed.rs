@@ -12,12 +12,12 @@ mod repr;
 #[expect(clippy::upper_case_acronyms)]
 #[non_exhaustive]
 #[must_use]
-pub struct CFA {
+pub(super) struct CFA {
     data: ColorFilterArray,
 }
 
 impl CFA {
-    pub fn take_cfa(self) -> ColorFilterArray {
+    pub(super) fn take_cfa(self) -> ColorFilterArray {
         self.data
     }
 }

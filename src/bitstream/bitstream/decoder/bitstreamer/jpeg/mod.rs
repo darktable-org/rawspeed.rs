@@ -110,7 +110,7 @@ where
 }
 
 #[cfg_attr(not(test), expect(dead_code))]
-pub type BitStreamerJPEG<'a> = BitStreamerBase<'a, BitOrder>;
+pub(super) type BitStreamerJPEG<'a> = BitStreamerBase<'a, BitOrder>;
 
 #[cfg(test)]
 mod tests;

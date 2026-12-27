@@ -157,6 +157,7 @@ tail_expr_drop_order = { level = "warn", priority = -1 }
 trivial_casts = { level = "warn", priority = -1 }
 trivial_numeric_casts = { level = "warn", priority = -1 }
 unit_bindings = { level = "warn", priority = -1 }
+unreachable_pub = { level = "warn", priority = -1 }
 unsafe_attr_outside_unsafe = { level = "warn", priority = -1 }
 unsafe_code = { level = "warn", priority = -1 }
 unsafe_op_in_unsafe_fn = { level = "warn", priority = -1 }
@@ -184,7 +185,6 @@ variant_size_differences = { level = "warn", priority = -1 }
 # Allow lints that still trigger
 # missing_docs = { level = "warn", priority = -1 }
 # unnameable_types = { level = "warn", priority = -1 }
-# unreachable_pub = { level = "warn", priority = -1 }
 # unused_results = { level = "warn", priority = -1 }
 
 [workspace.lints.clippy]

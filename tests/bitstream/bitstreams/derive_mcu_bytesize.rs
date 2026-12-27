@@ -27,7 +27,7 @@ where
 
 #[inline]
 #[must_use]
-pub fn derive_mcu_bytesize<BitOrder>() -> usize
+pub(crate) fn derive_mcu_bytesize<BitOrder>() -> usize
 where
     BitOrder: Clone + Copy + BitOrderTrait + BitStreamTraits,
     <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,

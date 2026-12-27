@@ -4,7 +4,7 @@ mod repr {
     use super::{super::Int, xmlparser};
     impl_attr_matcher!(
         #[derive(Debug, Clone, Copy, PartialEq)]
-        struct Plane {
+        pub(super) struct Plane {
             plane: Int,
         }
     );
@@ -13,13 +13,13 @@ mod repr {
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 #[must_use]
-pub struct Plane {
+pub(super) struct Plane {
     plane: u8,
 }
 
 impl Plane {
     #[inline]
-    pub const fn new(plane: u8) -> Self {
+    pub(super) const fn new(plane: u8) -> Self {
         Self { plane }
     }
 }

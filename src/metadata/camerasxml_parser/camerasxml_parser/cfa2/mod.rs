@@ -11,12 +11,12 @@ mod repr;
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 #[must_use]
-pub struct CFA2 {
+pub(super) struct CFA2 {
     data: ColorFilterArray,
 }
 
 impl CFA2 {
-    pub fn take_cfa(self) -> ColorFilterArray {
+    pub(super) fn take_cfa(self) -> ColorFilterArray {
         self.data
     }
 }

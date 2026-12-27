@@ -2,7 +2,7 @@ use super::{Int, xmlparser};
 
 impl_attr_matcher!(
     #[derive(Debug, Clone, Copy, PartialEq)]
-    struct Black {
+    pub struct Black {
         black: Int,
     }
 );

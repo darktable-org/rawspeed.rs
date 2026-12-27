@@ -33,7 +33,7 @@ impl<'a, 'b> xmlparser::Parse<'a, 'b> for IndividualHints<'a> {
 
 impl_elt_with_body_matcher!(
     #[derive(Debug, Clone, PartialEq)]
-    struct Hints<'a> {
+    pub struct Hints<'a> {
         value: IndividualHints<'a>,
     }
 );

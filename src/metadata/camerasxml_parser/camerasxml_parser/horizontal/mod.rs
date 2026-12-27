@@ -2,7 +2,7 @@ use super::{height, xmlparser, y};
 
 impl_elt_matcher!(
     #[derive(Debug, Clone, Copy, PartialEq)]
-    struct Horizontal {
+    pub struct Horizontal {
         y: y::Y,
         height: height::Height,
     }

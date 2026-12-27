@@ -2,7 +2,7 @@ use super::{width, x, xmlparser};
 
 impl_elt_matcher!(
     #[derive(Debug, Clone, Copy, PartialEq)]
-    struct Vertical {
+    pub struct Vertical {
         x: x::X,
         width: width::Width,
     }

@@ -9,7 +9,7 @@ mod private {
 
     impl_elt_matcher!(
         #[derive(Debug, Clone, Copy, PartialEq)]
-        struct Crop {
+        pub(super) struct Crop {
             x: x::X,
             y: y::Y,
             width: width::Width,
