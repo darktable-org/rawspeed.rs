@@ -5,13 +5,13 @@ use crate::bitstreamslice::{
     MCURange,
 };
 
-type T = BitOrderMSB16;
+type BitOrder = BitOrderMSB16;
 
 #[test]
 fn empty_test() {
     let input: [u8; _] = [];
     assert_eq!(
-        BitStreamSlice::<T>::new(&input),
+        BitStreamSlice::<BitOrder>::new(&input),
         Err(BitStreamSliceError::InputIsEmpty)
     );
 }
@@ -20,7 +20,7 @@ fn empty_test() {
 fn less_than_one_mcu_test() {
     let input: [u8; _] = [0];
     assert_eq!(
-        BitStreamSlice::<T>::new(&input),
+        BitStreamSlice::<BitOrder>::new(&input),
         Err(BitStreamSliceError::InputIsTruncated)
     );
 }
@@ -29,7 +29,7 @@ fn less_than_one_mcu_test() {
 fn less_than_two_mcu_test() {
     let input: [u8; _] = [0, 0, 0];
     assert_eq!(
-        BitStreamSlice::<T>::new(&input),
+        BitStreamSlice::<BitOrder>::new(&input),
         Err(BitStreamSliceError::InputIsTruncated)
     );
 }
@@ -37,7 +37,7 @@ fn less_than_two_mcu_test() {
 #[test]
 fn one_mcu_test() {
     let input: [u8; _] = [1, 2];
-    let slice = BitStreamSlice::<T>::new(&input).unwrap();
+    let slice = BitStreamSlice::<BitOrder>::new(&input).unwrap();
     assert_eq!(slice.mcu_count(), 1);
     assert_eq!(slice.get_bytes(), input);
 }

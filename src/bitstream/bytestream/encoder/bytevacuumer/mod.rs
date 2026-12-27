@@ -7,7 +7,7 @@ use rawspeed_memory_endianness::endianness::{
 
 #[non_exhaustive]
 #[must_use]
-pub struct ByteVacuumer<'a, W>
+pub(crate) struct ByteVacuumer<'a, W>
 where
     W: std::io::Write,
 {
@@ -20,7 +20,7 @@ impl<'a, W> ByteVacuumer<'a, W>
 where
     W: std::io::Write,
 {
-    pub const fn new(writer: &'a mut W, endianness: Endianness) -> Self {
+    pub(crate) const fn new(writer: &'a mut W, endianness: Endianness) -> Self {
         Self { writer, endianness }
     }
 

@@ -31,7 +31,7 @@ mod naive {
 
     #[cfg_attr(not(test), expect(dead_code))]
     #[expect(clippy::upper_case_acronyms)]
-    pub trait GCD {
+    pub(super) trait GCD {
         #[must_use]
         fn gcd(a: Self, b: Self) -> Self;
     }
@@ -67,7 +67,7 @@ mod sub {
 
     #[cfg_attr(not(test), expect(dead_code))]
     #[expect(clippy::upper_case_acronyms)]
-    pub trait GCD {
+    pub(super) trait GCD {
         #[must_use]
         fn gcd(a: Self, b: Self) -> Self;
     }
@@ -99,7 +99,7 @@ mod euclid {
 
     #[cfg_attr(not(test), expect(dead_code))]
     #[expect(clippy::upper_case_acronyms)]
-    pub trait GCD {
+    pub(super) trait GCD {
         #[must_use]
         fn gcd(a: Self, b: Self) -> Self;
     }

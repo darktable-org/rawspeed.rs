@@ -5,7 +5,7 @@ type T = super::colormatrix::T;
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 #[must_use]
-pub struct PlaneValues {
+pub(super) struct PlaneValues {
     pub values: [T; super::colormatrix::COLUMN_COUNT.get()],
 }
 
@@ -45,7 +45,7 @@ impl<'a, 'b> xmlparser::Parse<'a, 'b> for PlaneValues {
 
 impl_elt_with_body_matcher!(
     #[derive(Debug, Clone, PartialEq)]
-    struct ColorMatrixRow {
+    pub(super) struct ColorMatrixRow {
         plane: plane::Plane,
         values: PlaneValues,
     }

@@ -8,13 +8,13 @@ use crate::camerasxml_parser::color::{self, ColorVariant};
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 #[must_use]
-pub struct Matrix {
+pub(super) struct Matrix {
     data: Vec<ColorVariant>,
     row_length: RowLength<core::num::NonZero<usize>>,
 }
 
 impl Matrix {
-    pub const fn new(
+    pub(super) const fn new(
         data: Vec<ColorVariant>,
         row_length: RowLength<core::num::NonZero<usize>>,
     ) -> Self {
@@ -24,7 +24,7 @@ impl Matrix {
     }
 
     #[inline]
-    pub const fn mat(&self) -> Array2DRef<'_, ColorVariant> {
+    pub(super) const fn mat(&self) -> Array2DRef<'_, ColorVariant> {
         Array2DRef::new(
             self.data.as_slice(),
             self.row_length,
@@ -57,7 +57,7 @@ impl<T> RowMajorMatrixBuilder<T> {
         Ok(())
     }
 
-    pub const fn row_count(&self) -> usize {
+    pub(crate) const fn row_count(&self) -> usize {
         self.rows.len()
     }
 
@@ -115,7 +115,7 @@ impl<'a, 'b> xmlparser::Parse<'a, 'b> for Matrix {
 
 impl_elt_with_body_matcher!(
     #[derive(Debug, Clone, PartialEq)]
-    struct CFA {
+    pub(super) struct CFA {
         width: Width,
         height: Height,
         body: Matrix,

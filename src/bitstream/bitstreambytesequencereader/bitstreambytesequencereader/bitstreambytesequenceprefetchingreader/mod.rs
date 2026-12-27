@@ -1,5 +1,5 @@
 use rawspeed_bitstream_bitstreamslice::bitstreamslice::{
-    BitStreamSlice, BitStreamSliceConstraints, BitStreamSliceError,
+    BitStreamSlice, BitStreamSliceError,
 };
 
 use crate::bitstreambytesequencereader::{
@@ -49,10 +49,9 @@ where
     }
 
     #[inline]
-    pub fn new<'a, T>(input: BitStreamSlice<'a, T>) -> Self
+    pub fn new<'a, BitOrder>(input: BitStreamSlice<'a, BitOrder>) -> Self
     where
-        T: BitStreamSliceConstraints,
-        R: From<BitStreamSlice<'a, T>>,
+        R: From<BitStreamSlice<'a, BitOrder>>,
     {
         let reader = R::from(input);
         Self::new_from_reader(reader)
@@ -70,16 +69,15 @@ where
     }
 }
 
-impl<'a, T, R> From<BitStreamSlice<'a, T>>
+impl<'a, BitOrder, R> From<BitStreamSlice<'a, BitOrder>>
     for BitStreamByteSequencePrefetchingReader<R>
 where
-    T: BitStreamSliceConstraints,
     R: BitStreamByteSequenceRead<Error = &'static str>
-        + From<BitStreamSlice<'a, T>>,
+        + From<BitStreamSlice<'a, BitOrder>>,
     Self: From<R>,
 {
     #[inline]
-    fn from(input: BitStreamSlice<'a, T>) -> Self {
+    fn from(input: BitStreamSlice<'a, BitOrder>) -> Self {
         let reader = input.into();
         Self::from(reader)
     }

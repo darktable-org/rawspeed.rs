@@ -2,7 +2,7 @@ use super::{colormatrix, xmlparser};
 
 impl_elt_with_body_matcher!(
     #[derive(Debug, Clone, PartialEq)]
-    struct ColorMatrices {
+    pub struct ColorMatrices {
         value: colormatrix::ColorMatrix,
     }
 );

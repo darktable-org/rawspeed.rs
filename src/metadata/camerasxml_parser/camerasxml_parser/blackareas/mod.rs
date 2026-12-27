@@ -52,7 +52,7 @@ impl<'a, 'b> xmlparser::Parse<'a, 'b> for IndividualBlackAreas {
 
 impl_elt_with_body_matcher!(
     #[derive(Debug, Clone, PartialEq)]
-    struct BlackAreas {
+    pub struct BlackAreas {
         value: IndividualBlackAreas,
     }
 );

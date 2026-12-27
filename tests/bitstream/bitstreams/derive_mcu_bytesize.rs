@@ -5,9 +5,7 @@ use rawspeed_bitstream_bitstreamcache::bitstreamcache::BitStreamFlowTrait;
 use rawspeed_bitstream_bitstreams::bitstreams::{
     BitOrderTrait, BitStreamTraits,
 };
-use rawspeed_bitstream_bitstreamslice::bitstreamslice::{
-    BitStreamSlice, BitStreamSliceConstraints,
-};
+use rawspeed_bitstream_bitstreamslice::bitstreamslice::BitStreamSlice;
 use rawspeed_common_bitseq::bitseq::{BitSeq, BitSlice};
 
 fn round_down_to_multiple_of(val: usize, mult: usize) -> usize {
@@ -15,15 +13,13 @@ fn round_down_to_multiple_of(val: usize, mult: usize) -> usize {
     mult * (val / mult)
 }
 
-fn get_as_valid_bitstreamslice<T>(input: &[u8]) -> BitStreamSlice<'_, T>
+fn get_as_valid_bitstreamslice<BitOrder>(
+    input: &[u8],
+) -> BitStreamSlice<'_, BitOrder>
 where
-    T: Clone
-        + Copy
-        + BitOrderTrait
-        + BitStreamTraits
-        + BitStreamSliceConstraints,
+    BitOrder: Clone + Copy + BitOrderTrait + BitStreamTraits,
 {
-    let mcu_size = size_of::<<T as BitStreamTraits>::MCUByteArrayType>();
+    let mcu_size = size_of::<<BitOrder as BitStreamTraits>::MCUByteArrayType>();
     let len = round_down_to_multiple_of(input.len(), mcu_size);
     let input = input.get(..len).unwrap();
     input.try_into().unwrap()
@@ -31,7 +27,7 @@ where
 
 #[inline]
 #[must_use]
-pub fn derive_mcu_bytesize<BitOrder>() -> usize
+pub(crate) fn derive_mcu_bytesize<BitOrder>() -> usize
 where
     BitOrder: Clone + Copy + BitOrderTrait + BitStreamTraits,
     <BitOrder as BitStreamTraits>::StreamFlow: BitStreamFlowTrait<u64>,

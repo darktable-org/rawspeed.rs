@@ -37,7 +37,7 @@ impl Default for Supported {
 
 impl_attr_matcher!(
     #[derive(Debug, Clone, Copy, PartialEq)]
-    struct SupportedStr<'a> {
+    pub(super) struct SupportedStr<'a> {
         supported: Str<'a>,
     }
 );

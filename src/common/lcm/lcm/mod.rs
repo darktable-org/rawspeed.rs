@@ -33,7 +33,7 @@ mod naive {
 
     #[cfg_attr(not(test), expect(dead_code))]
     #[expect(clippy::upper_case_acronyms)]
-    pub trait LCM {
+    pub(super) trait LCM {
         type Output;
         #[must_use]
         fn lcm(a: Self, b: Self) -> Option<Self::Output>;
@@ -65,7 +65,7 @@ mod intersect {
 
     #[cfg_attr(not(test), expect(dead_code))]
     #[expect(clippy::upper_case_acronyms)]
-    pub trait LCM {
+    pub(super) trait LCM {
         type Output;
         #[must_use]
         fn lcm(a: Self, b: Self) -> Option<Self::Output>;

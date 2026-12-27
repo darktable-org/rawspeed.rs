@@ -7,18 +7,18 @@ use rawspeed_memory_endianness::endianness::{
 
 #[non_exhaustive]
 #[must_use]
-pub struct ByteStreamer<'a> {
+pub(crate) struct ByteStreamer<'a> {
     slice: &'a [u8],
     endianness: Endianness,
 }
 
 #[cfg_attr(not(test), expect(dead_code))]
 impl<'a> ByteStreamer<'a> {
-    pub const fn new(slice: &'a [u8], endianness: Endianness) -> Self {
+    pub(crate) const fn new(slice: &'a [u8], endianness: Endianness) -> Self {
         Self { slice, endianness }
     }
 
-    pub fn read<T>(&mut self) -> T
+    pub(crate) fn read<T>(&mut self) -> T
     where
         T: FromBits,
         <T as FromBits>::BitsTy: ToNeBytes + SwapBytes,

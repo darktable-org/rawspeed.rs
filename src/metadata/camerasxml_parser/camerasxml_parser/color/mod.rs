@@ -1,7 +1,7 @@
 use super::{BodyStr, x, xmlparser, y};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum ColorVariant {
+pub(super) enum ColorVariant {
     Red,
     Green,
     Blue,
@@ -37,7 +37,7 @@ impl<'a, 'b> xmlparser::Parse<'a, 'b> for ColorVariant {
 
 impl_elt_with_body_matcher!(
     #[derive(Debug, Clone, Copy, PartialEq)]
-    struct Color {
+    pub(super) struct Color {
         x: x::X,
         y: y::Y,
         value: ColorVariant,

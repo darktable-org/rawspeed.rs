@@ -1,21 +1,13 @@
-use rawspeed_bitstream_bitstreamslice::bitstreamslice::BitStreamSliceConstraints;
-
 #[derive(Debug)]
 #[non_exhaustive]
 #[must_use]
-pub struct BitstreamPosition<T>
-where
-    T: BitStreamSliceConstraints,
-{
+pub struct BitstreamPosition<BitOrder> {
     mcu_index: usize,
     bit_index: u32,
-    _phantom_data: core::marker::PhantomData<T>,
+    _phantom_data: core::marker::PhantomData<BitOrder>,
 }
 
-impl<T> BitstreamPosition<T>
-where
-    T: BitStreamSliceConstraints,
-{
+impl<BitOrder> BitstreamPosition<BitOrder> {
     #[inline]
     pub const fn new(mcu_index: usize, bit_index: u32) -> Self {
         Self {

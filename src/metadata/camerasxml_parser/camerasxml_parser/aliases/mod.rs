@@ -27,7 +27,7 @@ impl<'a, 'b> xmlparser::Parse<'a, 'b> for IndividualAliases<'a> {
 
 impl_elt_with_body_matcher!(
     #[derive(Debug, Clone, PartialEq)]
-    struct Aliases<'a> {
+    pub struct Aliases<'a> {
         value: IndividualAliases<'a>,
     }
 );

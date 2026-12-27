@@ -3,7 +3,7 @@ use rawspeed_common_generic_num::generic_num::common::ConstZero;
 #[derive(Debug)]
 #[non_exhaustive]
 #[must_use]
-pub struct SVec<T, const N: usize>
+pub(crate) struct SVec<T, const N: usize>
 where
     T: Copy + ConstZero,
 {
@@ -17,31 +17,31 @@ where
 {
     #[inline]
     #[must_use]
-    pub const fn len(&self) -> usize {
+    pub(crate) const fn len(&self) -> usize {
         assert!(self.size <= N);
         self.size
     }
 
     #[inline]
     #[must_use]
-    pub const fn remaining_capacity(&self) -> usize {
+    pub(crate) const fn remaining_capacity(&self) -> usize {
         N - self.len()
     }
 
     #[inline]
     #[must_use]
-    pub const fn is_empty(&self) -> bool {
+    pub(crate) const fn is_empty(&self) -> bool {
         self.remaining_capacity() == N
     }
 
     #[inline]
     #[must_use]
-    pub const fn is_full(&self) -> bool {
+    pub(crate) const fn is_full(&self) -> bool {
         self.remaining_capacity() == 0
     }
 
     #[inline]
-    pub fn extend(&mut self, elts: &[T]) {
+    pub(crate) fn extend(&mut self, elts: &[T]) {
         let curr_len = self.len();
         let dest = self
             .buf

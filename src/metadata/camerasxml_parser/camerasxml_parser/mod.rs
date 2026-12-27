@@ -88,7 +88,7 @@ macro_rules! impl_attr_matcher {
         $(
             #$attributes:tt
         )*
-        struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
+        $struct_vis:vis struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
             $attr_ident:ident: $val_type_ident:path,
         }
     ) => {
@@ -98,7 +98,7 @@ macro_rules! impl_attr_matcher {
         #[allow(clippy::upper_case_acronyms, clippy::allow_attributes)]
         #[non_exhaustive]
         #[must_use]
-        pub struct $struct_ident $(<$struct_lifetime>)? {
+        $struct_vis struct $struct_ident $(<$struct_lifetime>)? {
             pub val: $val_type_ident,
         }
 
@@ -217,7 +217,7 @@ macro_rules! impl_elt_matcher {
         $(
             #$attributes:tt
         )*
-        struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
+        $struct_vis:vis struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
             $attr0_ident:ident: $val0_type_ident:path,
             $attr1_ident:ident: $val1_type_ident:path,
         }
@@ -227,7 +227,7 @@ macro_rules! impl_elt_matcher {
         )*
         #[non_exhaustive]
         #[must_use]
-        pub struct $struct_ident $(<$struct_lifetime>)? {
+        $struct_vis struct $struct_ident $(<$struct_lifetime>)? {
             pub $attr0_ident: $val0_type_ident,
             pub $attr1_ident: $val1_type_ident,
         }
@@ -241,7 +241,7 @@ macro_rules! impl_elt_matcher {
         $(
             #$attributes:tt
         )*
-        struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
+        $struct_vis:vis struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
             $attr0_ident:ident: $val0_type_ident:path,
             $attr1_ident:ident: $val1_type_ident:path,
             $attr2_ident:ident: $val2_type_ident:path,
@@ -252,7 +252,7 @@ macro_rules! impl_elt_matcher {
         )*
         #[non_exhaustive]
         #[must_use]
-        pub struct $struct_ident $(<$struct_lifetime>)? {
+        $struct_vis struct $struct_ident $(<$struct_lifetime>)? {
             pub $attr0_ident: $val0_type_ident,
             pub $attr1_ident: $val1_type_ident,
             pub $attr2_ident: $val2_type_ident,
@@ -268,7 +268,7 @@ macro_rules! impl_elt_matcher {
         $(
             #$attributes:tt
         )*
-        struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
+        $struct_vis:vis struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
             $attr0_ident:ident: $val0_type_ident:path,
             $attr1_ident:ident: $val1_type_ident:path,
             $attr2_ident:ident: $val2_type_ident:path,
@@ -280,7 +280,7 @@ macro_rules! impl_elt_matcher {
         )*
         #[non_exhaustive]
         #[must_use]
-        pub struct $struct_ident $(<$struct_lifetime>)? {
+        $struct_vis struct $struct_ident $(<$struct_lifetime>)? {
             pub $attr0_ident: $val0_type_ident,
             pub $attr1_ident: $val1_type_ident,
             pub $attr2_ident: $val2_type_ident,
@@ -301,7 +301,7 @@ macro_rules! impl_elt_with_body_matcher {
         $(
             #$attributes:tt
         )*
-        struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
+        $struct_vis:vis struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
             $body_ident:ident: $body_type_ident:path,
         }
     ) => {
@@ -311,7 +311,7 @@ macro_rules! impl_elt_with_body_matcher {
         #[allow(clippy::upper_case_acronyms, clippy::allow_attributes)]
         #[non_exhaustive]
         #[must_use]
-        pub struct $struct_ident $(<$struct_lifetime>)? {
+        $struct_vis struct $struct_ident $(<$struct_lifetime>)? {
             pub $body_ident: $body_type_ident,
         }
         _impl_elt_with_body_matcher!(
@@ -323,7 +323,7 @@ macro_rules! impl_elt_with_body_matcher {
         $(
             #$attributes:tt
         )*
-        struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
+        $struct_vis:vis struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
             $attr0_ident:ident: $val0_type_ident:path,
             $body_ident:ident: $body_type_ident:path,
         }
@@ -334,7 +334,7 @@ macro_rules! impl_elt_with_body_matcher {
         #[allow(clippy::upper_case_acronyms, clippy::allow_attributes)]
         #[non_exhaustive]
         #[must_use]
-        pub struct $struct_ident $(<$struct_lifetime>)? {
+        $struct_vis struct $struct_ident $(<$struct_lifetime>)? {
             pub $attr0_ident: $val0_type_ident,
             pub $body_ident: $body_type_ident,
         }
@@ -348,7 +348,7 @@ macro_rules! impl_elt_with_body_matcher {
         $(
             #$attributes:tt
         )*
-        struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
+        $struct_vis:vis struct $struct_ident:ident $(<$struct_lifetime:lifetime>)? {
             $attr0_ident:ident: $val0_type_ident:path,
             $attr1_ident:ident: $val1_type_ident:path,
             $body_ident:ident: $body_type_ident:path,
@@ -360,7 +360,7 @@ macro_rules! impl_elt_with_body_matcher {
         #[allow(clippy::upper_case_acronyms, clippy::allow_attributes)]
         #[non_exhaustive]
         #[must_use]
-        pub struct $struct_ident $(<$struct_lifetime>)? {
+        $struct_vis struct $struct_ident $(<$struct_lifetime>)? {
             pub $attr0_ident: $val0_type_ident,
             pub $attr1_ident: $val1_type_ident,
             pub $body_ident: $body_type_ident,

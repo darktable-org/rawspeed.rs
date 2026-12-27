@@ -1,5 +1,5 @@
 use rawspeed_bitstream_bitstreamslice::bitstreamslice::{
-    BitStreamSlice, BitStreamSliceConstraints, BitStreamSliceError,
+    BitStreamSlice, BitStreamSliceError,
 };
 use rawspeed_memory_variable_length_load::variable_length_load::VariableLengthLoad as _;
 
@@ -11,19 +11,19 @@ use crate::bitstreambytesequencereader::{
 #[derive(Debug, Clone, Copy)]
 #[non_exhaustive]
 #[must_use]
-pub struct BitStreamByteSequenceDefaultReader<'a, T, ByteArray> {
+pub struct BitStreamByteSequenceDefaultReader<'a, BitOrder, ByteArray> {
     input: &'a [u8],
     pos: usize,
-    _phantom_data: core::marker::PhantomData<T>,
+    _phantom_data: core::marker::PhantomData<BitOrder>,
     _phantom_peeked_data: core::marker::PhantomData<ByteArray>,
 }
 
-impl<'a, T, ByteArray> BitStreamByteSequenceDefaultReader<'a, T, ByteArray>
-where
-    T: BitStreamSliceConstraints,
+impl<'a, BitOrder, ByteArray>
+    BitStreamByteSequenceDefaultReader<'a, BitOrder, ByteArray>
 {
     #[inline]
-    pub const fn new(input: BitStreamSlice<'a, T>) -> Self {
+    #[expect(clippy::needless_pass_by_value)]
+    pub const fn new(input: BitStreamSlice<'a, BitOrder>) -> Self {
         Self {
             input: input.get_bytes(),
             pos: 0,
@@ -33,22 +33,21 @@ where
     }
 }
 
-impl<'a, T, ByteArray> From<BitStreamSlice<'a, T>>
-    for BitStreamByteSequenceDefaultReader<'a, T, ByteArray>
-where
-    T: BitStreamSliceConstraints,
+impl<'a, BitOrder, ByteArray> From<BitStreamSlice<'a, BitOrder>>
+    for BitStreamByteSequenceDefaultReader<'a, BitOrder, ByteArray>
 {
     #[inline]
-    fn from(input: BitStreamSlice<'a, T>) -> Self {
+    fn from(input: BitStreamSlice<'a, BitOrder>) -> Self {
         Self::new(input)
     }
 }
 
-impl<'a, T, ByteArray> TryFrom<&'a [u8]>
-    for BitStreamByteSequenceDefaultReader<'a, T, ByteArray>
+impl<'a, BitOrder, ByteArray> TryFrom<&'a [u8]>
+    for BitStreamByteSequenceDefaultReader<'a, BitOrder, ByteArray>
 where
-    T: BitStreamSliceConstraints,
-    Self: From<BitStreamSlice<'a, T>>,
+    BitStreamSlice<'a, BitOrder>:
+        TryFrom<&'a [u8], Error = BitStreamSliceError>,
+    Self: From<BitStreamSlice<'a, BitOrder>>,
 {
     type Error = BitStreamSliceError;
 
@@ -59,17 +58,16 @@ where
     }
 }
 
-impl<T, ByteArray> BitStreamByteSequenceReadResult
-    for BitStreamByteSequenceDefaultReader<'_, T, ByteArray>
+impl<BitOrder, ByteArray> BitStreamByteSequenceReadResult
+    for BitStreamByteSequenceDefaultReader<'_, BitOrder, ByteArray>
 {
     type ByteArray = ByteArray;
     type Error = &'static str;
 }
 
-impl<T, ByteArray> BitStreamByteSequenceRead
-    for BitStreamByteSequenceDefaultReader<'_, T, ByteArray>
+impl<BitOrder, ByteArray> BitStreamByteSequenceRead
+    for BitStreamByteSequenceDefaultReader<'_, BitOrder, ByteArray>
 where
-    T: BitStreamSliceConstraints,
     for<'b> ByteArray: Default
         + core::ops::IndexMut<core::range::RangeFull, Output = [u8]>
         + TryFrom<&'b [u8]>,
@@ -119,10 +117,14 @@ where
     }
 }
 
-impl<T, ByteArray> BitStreamByteSequenceRewind
-    for BitStreamByteSequenceDefaultReader<'_, T, ByteArray>
+impl<BitOrder, ByteArray> BitStreamByteSequenceRewind
+    for BitStreamByteSequenceDefaultReader<'_, BitOrder, ByteArray>
 where
-    T: BitStreamSliceConstraints,
+    for<'a> BitStreamByteSequenceDefaultReader<'a, BitOrder, ByteArray>:
+        TryFrom<&'a [u8]>,
+    for<'a> <BitStreamByteSequenceDefaultReader<'a, BitOrder, ByteArray> as TryFrom<
+        &'a [u8],
+    >>::Error: core::fmt::Debug,
 {
     #[inline]
     fn rewind(&self) -> Self {

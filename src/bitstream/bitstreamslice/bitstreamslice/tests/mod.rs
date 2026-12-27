@@ -1,2 +1,2 @@
 #[cfg(test)]
-pub mod msb16;
+pub(super) mod msb16;

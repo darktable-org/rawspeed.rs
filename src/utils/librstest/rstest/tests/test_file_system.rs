@@ -3,13 +3,13 @@ use crate::vfs::VFS;
 #[derive(Debug, PartialEq)]
 #[non_exhaustive]
 #[must_use]
-pub struct VirtualFile {
+pub(super) struct VirtualFile {
     path: String,
     content: Vec<u8>,
 }
 
 impl VirtualFile {
-    pub const fn new(path: String, content: Vec<u8>) -> Self {
+    pub(super) const fn new(path: String, content: Vec<u8>) -> Self {
         Self { path, content }
     }
 }
@@ -17,13 +17,13 @@ impl VirtualFile {
 #[derive(Debug, PartialEq)]
 #[non_exhaustive]
 #[must_use]
-pub struct TestFileSystem {
+pub(super) struct TestFileSystem {
     log: Vec<String>,
     files: Vec<VirtualFile>,
 }
 
 impl TestFileSystem {
-    pub const fn new() -> Self {
+    pub(super) const fn new() -> Self {
         Self {
             log: vec![],
             files: vec![],
@@ -31,7 +31,7 @@ impl TestFileSystem {
     }
 
     #[must_use]
-    pub fn list_files(&self) -> Vec<&str> {
+    pub(super) fn list_files(&self) -> Vec<&str> {
         let mut paths = vec![];
         for vfile in &self.files {
             paths.push(vfile.path.as_str());
@@ -40,11 +40,11 @@ impl TestFileSystem {
     }
 
     #[must_use]
-    pub fn log(&self) -> &[String] {
+    pub(super) fn log(&self) -> &[String] {
         &self.log
     }
 
-    pub fn clear_log(&mut self) {
+    pub(super) fn clear_log(&mut self) {
         self.log.clear();
     }
 }
